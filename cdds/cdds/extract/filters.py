@@ -298,10 +298,12 @@ class Filters(object):
                                     "{}".format(self.target))
                         return
                 logger.info("Requested fields include fields not previously extracted")
+                logger.info("Existing files in {} were extracted without some requested fields and will be "
+                            "retrieved again".format(self.target))
             else:
                 logger.info("No record of previously extracted fields found at {}".format(record_path))
-            logger.info("Existing files in {} may not contain all requested fields and will be retrieved "
-                        "again".format(self.target))
+                logger.info("Existing files in {} may not contain all requested fields and will be retrieved "
+                            "again".format(self.target))
             for file_path in existing_files:
                 os.remove(file_path)
                 logger.info("Deleted stale file {}".format(file_path))
