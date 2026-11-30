@@ -622,7 +622,7 @@ class TestStoredStateChecks(unittest.TestCase):
 
         self.assertEqual(result, 'PREPENDING', "Failed to identify prepending state.")
 
-    def test_calculate_extending_state_none(self):
+    def test_calculate_extending_state_none_cmip6(self):
         load_plugin()
         var_dict = {
             "date_range": (TimePointParser().parse("1900-01-01T00:00:00Z"),
@@ -643,14 +643,23 @@ class TestStoredStateChecks(unittest.TestCase):
         allowed_gaps = stored_state_checks._calc_freq_with_allowed_gaps(plugin, var_dict)
         self.assertEqual(cmip7_expected, allowed_gaps, "Failed to identify allowed gaps for CMIP7 timepoint variables")
 
-    def test_calc_freq_with_allowed_gaps_default(self):
+    def test_calc_freq_with_allowed_gaps_default_cmip6(self):
         load_plugin()  # Default plugin
         plugin = PluginStore.instance().get_plugin()
         var_dict = {'variable_id': 'tas'}
         expected = {'6hrPt': Duration(hours=6), '3hrPt': Duration(hours=3), '1hrPt': Duration(hours=1)}
         allowed_gaps = stored_state_checks._calc_freq_with_allowed_gaps(plugin, var_dict)
         self.assertEqual(expected, allowed_gaps, "Failed to identify default values for frequencies with allowed gaps "
-                         "for timepoint variables")
+                         "for timepoint variables in CMIP6")
+
+    def test_calc_freq_with_allowed_gaps_default_cmip6(self):
+        load_plugin("CMIP7")  # Specify CMIP7 plugin
+        plugin = PluginStore.instance().get_plugin()
+        var_dict = var_dict = {'variable_id': 'zostoga_tavg-u-hm-sea'}
+        expected = {'6hrPt': Duration(hours=6), '3hrPt': Duration(hours=3), '1hrPt': Duration(hours=1)}
+        allowed_gaps = stored_state_checks._calc_freq_with_allowed_gaps(plugin, var_dict)
+        self.assertEqual(expected, allowed_gaps, "Failed to identify default values for frequencies with allowed gaps "
+                            "for timepoint variables in CMIP7")
 
 
 if __name__ == '__main__':
