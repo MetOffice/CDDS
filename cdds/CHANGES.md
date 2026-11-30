@@ -1,3 +1,8 @@
+## Release 4.0.8 November 30, 2026
+
+- Allow an inverted inventory check to deactivate all variables that have not been published (#1261)
+- Fix unbound local bug in frequencies_with_allowed_gaps for CMIP7 non timepoint variables (#1263)
+
 ## Release 4.0.7 November 19, 2026
 
 -   Correct sizing duration for UKCM2-0-LL 3hrly data on plev6 (Adjust sizing info to produce hus_tpt-p6-hxy-air #1232)
