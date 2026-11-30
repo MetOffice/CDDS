@@ -652,7 +652,7 @@ class TestStoredStateChecks(unittest.TestCase):
         self.assertEqual(expected, allowed_gaps, "Failed to identify default values for frequencies with allowed gaps "
                          "for timepoint variables in CMIP6")
 
-    def test_calc_freq_with_allowed_gaps_default_cmip6(self):
+    def test_calc_freq_with_allowed_gaps_default_cmip7(self):
         load_plugin("CMIP7")  # Specify CMIP7 plugin
         plugin = PluginStore.instance().get_plugin()
         var_dict = var_dict = {'variable_id': 'zostoga_tavg-u-hm-sea'}
