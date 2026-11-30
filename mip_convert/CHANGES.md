@@ -1,3 +1,7 @@
+## Release 4.0.8, November 30, 2026
+
+-   No changes
+
 ## Release 4.0.7 November 19, 2026
 
 -   Fix code related to halo removal on rotated regional grids (regional model halo removal skipped when data has a rotated pole #1234)
