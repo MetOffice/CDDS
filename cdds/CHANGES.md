@@ -1,7 +1,7 @@
 ## Release 4.0.8 November 30, 2026
 
-- Allow an inverted inventory check to deactivate all variables that have not been published (#1261)
-- Fix unbound local bug in frequencies_with_allowed_gaps for CMIP7 non timepoint variables (#1263)
+- Allow an inverted inventory check to ensure that only variables that have already been published are processed. This is primarily for use when extending a simulation, e.g. adding 100 years to a piControl simulation (#1261) 
+- Fix unbound local bug in frequencies_with_allowed_gaps for CMIP7 non timepoint variables that prevented archiving when extending a dataset (#1263)
 
 ## Release 4.0.7 November 19, 2026
 
