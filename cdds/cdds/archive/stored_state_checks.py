@@ -141,6 +141,7 @@ def _calculate_extending_state(var_dict, archived_data):
 
 
 def _calc_freq_with_allowed_gaps(plugin, var_dict):
+    frequencies_with_allowed_gaps = {}
     # For time point data there will be a gap of one record, so need to allow an appropriate gap.
     if plugin.mip_era == 'CMIP7':
         time_branding = var_dict['variable_id'].split("_")[1].split("-")[0]
