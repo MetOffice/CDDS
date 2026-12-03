@@ -7,11 +7,13 @@ fi
 
 CDDS="cdds-"$1
 
-if [[ "$(hostname -f)" =~ "jasmin" ]]; then
-    CONDA=~cdds/software/miniforge3/bin/activate 
-else
-    CONDA=/opt/conda/bin/activate
+# Use CONDA_EXE to locate the activate script
+if [ -z "$CONDA_EXE" ]; then
+    echo "Error: CONDA_EXE environment variable is not set"
+    return 1
 fi
+
+CONDA="$(dirname "$CONDA_EXE")/activate"
 
 source "$CONDA" ~cdds/conda_environments/"$CDDS" || return $?
 
