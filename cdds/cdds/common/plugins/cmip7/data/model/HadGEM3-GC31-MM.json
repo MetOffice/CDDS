@@ -200,7 +200,10 @@
       "longitude": 1440,
       "latitude": 1205,
       "levels": 75,
-      "replacement_coordinate_files": ["cice_eORCA025_coords.nc"],
+      "replacement_coordinate_files": [
+        "cice_eORCA025_coords.nc",
+        "nemo_eORCA025_grid-T_HadGEM3-GC31-MM.nc"
+      ],
       "ancil_filenames": [
         "ocean_constants.nc",
         "ocean_byte_masks.nc",
