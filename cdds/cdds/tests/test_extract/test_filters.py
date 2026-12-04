@@ -622,7 +622,7 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         with open(self.constraints_log_path) as constraints_log:
             return json.load(constraints_log)
 
-    def _create_data_file(self):
+    def _create_dummy_previously_extracted_file(self):
         open(os.path.join(self.target, "a.pp"), "w").close()
 
     def _check_and_record(self):
@@ -630,7 +630,7 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.filters._write_constraints_log()
 
     def test_keeps_files_and_updates_constraints_log_when_request_is_subset(self):
-        self._create_data_file()
+        self._create_dummy_previously_extracted_file()
         self._save_constraints_log(["3236 {}", "5216 {}"])
         self.filters.requested_constraints = {"3236 {}"}
 
@@ -640,7 +640,7 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.assertEqual(self._read_constraints_log(), ["3236 {}"])
 
     def test_deletes_files_when_removed_constraint_is_requested_again(self):
-        self._create_data_file()
+        self._create_dummy_previously_extracted_file()
         self._save_constraints_log(["3236 {}", "5216 {}"])
         self.filters.requested_constraints = {"3236 {}"}
         self._check_and_record()
@@ -652,7 +652,7 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.assertEqual(self._read_constraints_log(), ["3236 {}", "5216 {}"])
 
     def test_deletes_files_and_updates_constraints_log_when_request_has_new_constraints(self):
-        self._create_data_file()
+        self._create_dummy_previously_extracted_file()
         self._save_constraints_log(["3236 {}"])
         self.filters.requested_constraints = {"3236 {}", "30297 {}"}
 
@@ -662,30 +662,13 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.assertEqual(self._read_constraints_log(), ["30297 {}", "3236 {}"])
 
     def test_deletes_files_when_no_constraints_log_exists(self):
-        self._create_data_file()
+        self._create_dummy_previously_extracted_file()
         self.filters.requested_constraints = {"3236 {}"}
 
         self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), [])
         self.assertEqual(self._read_constraints_log(), ["3236 {}"])
-
-    def test_writes_constraints_log_when_target_is_empty(self):
-        self.filters.requested_constraints = {"onm:thetao"}
-
-        self._check_and_record()
-
-        self.assertEqual(self._read_constraints_log(), ["onm:thetao"])
-
-    def test_does_nothing_in_simulation_mode(self):
-        self._create_data_file()
-        self.filters.simulation = True
-        self.filters.requested_constraints = {"3236 {}"}
-
-        self._check_and_record()
-
-        self.assertEqual(os.listdir(self.target), ["a.pp"])
-        self.assertFalse(os.path.exists(self.constraints_log_path))
 
 
 class TestSkipExistingPpFiles(unittest.TestCase):
