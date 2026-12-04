@@ -22,7 +22,7 @@ from cdds.common.plugins.plugins import PluginStore
 from cdds.extract.constants import MOOSE_CALL_LIMIT
 from cdds.extract.common import (check_moo_cmd, chunk_by_files_and_tapes, fetch_filelist_from_mass, get_streamtype,
                                  get_stash, get_tape_limit, run_moo_cmd, condense_constraints)
-from cdds.extract.constants import GRID_LOOKUPS, MOOSE_MAX_NC_FILES, STREAMTYPE_PP, STREAMTYPE_NC
+from cdds.extract.constants import CONSTRAINTS_LOG_PATH, GRID_LOOKUPS, MOOSE_MAX_NC_FILES, STREAMTYPE_PP, STREAMTYPE_NC
 from cdds.common import generate_datestamps_nc
 
 
@@ -266,6 +266,7 @@ class Filters(object):
                 status, self.mass_cmd, error, code = self._mass_cmd_get_nc()
         else:
             self._remove_stale_files()
+            self._write_constraints_log()
             if get_streamtype(stream) == STREAMTYPE_PP:
                 status, self.mass_cmd, error, code = self._mass_cmd_pp(
                     self.start_date, self.end_date)
@@ -279,48 +280,56 @@ class Filters(object):
         """Delete the stream's existing files unless the extracted constraints log shows
         they contain every requested constraint.
 
-        The constraints requested for the stream are recorded in
-        ``<proc_dir>/extract/<stream>_extracted_constraints.json``. Existing files in the
-        stream's input directory are kept only if this record exists and every constraint
-        in the current request is already in it. If the request contains any constraint
-        not in the record, or there is no record, all files in the stream's input
-        directory are deleted so they are retrieved again with the current filter.
-
-        The record is always overwritten with the current request, even when existing
-        files are kept, because any missing files are retrieved with the current filter
-        and may lack constraints listed in the old record.
+        The constraints log is ``<proc_dir>/extract/<stream>_extracted_constraints.json``,
+        written by ``_write_constraints_log``. Existing files in the stream's input
+        directory are kept only if the constraints log exists and every constraint in the
+        current request is already in it. If the request contains any constraint not in
+        the constraints log, or there is no constraints log, all files in the stream's
+        input directory are deleted so they are retrieved again with the current filter.
         """
         if self.simulation or not os.path.isdir(self.target):
             return
-        logger = logging.getLogger(__name__)
-        constraints_log_path = "{}/extract/{}_extracted_constraints.json".format(self.procdir, self.stream)
         existing_files = [os.path.join(self.target, filename) for filename in os.listdir(self.target)]
-        if existing_files:
-            stale = True
-            if os.path.isfile(constraints_log_path):
-                logger.info("Checking previously extracted constraints in {} to skip unnecessary MOOSE "
-                            "commands".format(constraints_log_path))
-                with open(constraints_log_path) as constraints_log:
-                    # stale = True unless every requested constraint is in the record (<= is a subset check)
-                    stale = not self.requested_constraints <= set(json.load(constraints_log))
-                if stale:
-                    logger.info("Requested constraints include constraints not previously extracted")
-                    logger.info("Existing files in {} were extracted without some requested constraints and will "
-                                "be retrieved again".format(self.target))
-                else:
-                    logger.info("All requested constraints were previously extracted; keeping existing files in "
-                                "{}".format(self.target))
-            else:
-                logger.info("No record of previously extracted constraints found at {}".format(constraints_log_path))
-                logger.info("Existing files in {} may not contain all requested constraints and will be retrieved "
-                            "again".format(self.target))
+        if not existing_files:
+            return
+        logger = logging.getLogger(__name__)
+        constraints_log_path = CONSTRAINTS_LOG_PATH.format(self.procdir, self.stream)
+        stale = True
+        if os.path.isfile(constraints_log_path):
+            logger.info("Checking previously extracted constraints in {} to skip unnecessary MOOSE "
+                        "commands".format(constraints_log_path))
+            with open(constraints_log_path) as constraints_log:
+                # stale = True unless every requested constraint is in the constraints log (<= is a subset check)
+                stale = not self.requested_constraints <= set(json.load(constraints_log))
             if stale:
-                for file_path in existing_files:
-                    os.remove(file_path)
-                    logger.info("Deleted stale file {}".format(file_path))
+                logger.info("Requested constraints include constraints not previously extracted")
+                logger.info("Existing files in {} were extracted without some requested constraints and will "
+                            "be retrieved again".format(self.target))
+            else:
+                logger.info("All requested constraints were previously extracted; keeping existing files in "
+                            "{}".format(self.target))
+        else:
+            logger.info("No constraints log found at {}".format(constraints_log_path))
+            logger.info("Existing files in {} may not contain all requested constraints and will be retrieved "
+                        "again".format(self.target))
+        if stale:
+            for file_path in existing_files:
+                os.remove(file_path)
+                logger.info("Deleted stale file {}".format(file_path))
+
+    def _write_constraints_log(self):
+        """Overwrite the stream's extracted constraints log with the current request.
+
+        The constraints log is always overwritten, even when existing files are kept,
+        because any missing files are retrieved with the current filter and may lack
+        constraints listed in the old constraints log.
+        """
+        if self.simulation or not os.path.isdir(self.target):
+            return
+        constraints_log_path = CONSTRAINTS_LOG_PATH.format(self.procdir, self.stream)
         with open(constraints_log_path, "w") as constraints_log:
             json.dump(sorted(self.requested_constraints), constraints_log, indent=1)
-        logger.info("Recorded requested constraints in {}".format(constraints_log_path))
+        logging.getLogger(__name__).info("Recorded requested constraints in {}".format(constraints_log_path))
 
 # ----- PP specialisation methods ---------------------------------------------
     def _format_filter_pp(self, stream):

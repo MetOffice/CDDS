@@ -601,7 +601,7 @@ class TestFilters(unittest.TestCase):
         )
 
 
-class TestRemoveStaleFiles(unittest.TestCase):
+class TestExtractedConstraintsLog(unittest.TestCase):
 
     def setUp(self):
         self.tmp_dir = tempfile.TemporaryDirectory()
@@ -609,79 +609,83 @@ class TestRemoveStaleFiles(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp_dir.name, "extract"))
         self.target = os.path.join(self.tmp_dir.name, "ap5")
         os.makedirs(self.target)
-        self.record_path = os.path.join(self.tmp_dir.name, "extract", "ap5_extracted_constraints.json")
+        self.constraints_log_path = os.path.join(self.tmp_dir.name, "extract", "ap5_extracted_constraints.json")
         self.filters = Filters(procdir=self.tmp_dir.name)
         self.filters.target = self.target
         self.filters.stream = "ap5"
 
-    def _write_record(self, constraints):
-        with open(self.record_path, "w") as record_file:
-            json.dump(constraints, record_file)
+    def _save_constraints_log(self, constraints):
+        with open(self.constraints_log_path, "w") as constraints_log:
+            json.dump(constraints, constraints_log)
 
-    def _read_record(self):
-        with open(self.record_path) as record_file:
-            return json.load(record_file)
+    def _read_constraints_log(self):
+        with open(self.constraints_log_path) as constraints_log:
+            return json.load(constraints_log)
 
     def _create_data_file(self):
         open(os.path.join(self.target, "a.pp"), "w").close()
 
-    def test_keeps_files_and_updates_record_when_request_is_subset_of_record(self):
+    def _check_and_record(self):
+        self.filters._remove_stale_files()
+        self.filters._write_constraints_log()
+
+    def test_keeps_files_and_updates_constraints_log_when_request_is_subset(self):
         self._create_data_file()
-        self._write_record(["3236 {}", "5216 {}"])
+        self._save_constraints_log(["3236 {}", "5216 {}"])
         self.filters.requested_constraints = {"3236 {}"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), ["a.pp"])
-        self.assertEqual(self._read_record(), ["3236 {}"])
+        self.assertEqual(self._read_constraints_log(), ["3236 {}"])
 
     def test_deletes_files_when_removed_constraint_is_requested_again(self):
         self._create_data_file()
-        self._write_record(["3236 {}", "5216 {}"])
+        self._save_constraints_log(["3236 {}", "5216 {}"])
         self.filters.requested_constraints = {"3236 {}"}
-        self.filters._remove_stale_files()
+        self._check_and_record()
         self.filters.requested_constraints = {"3236 {}", "5216 {}"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), [])
-        self.assertEqual(self._read_record(), ["3236 {}", "5216 {}"])
+        self.assertEqual(self._read_constraints_log(), ["3236 {}", "5216 {}"])
 
-    def test_deletes_files_and_updates_record_when_request_has_new_constraints(self):
+    def test_deletes_files_and_updates_constraints_log_when_request_has_new_constraints(self):
         self._create_data_file()
-        self._write_record(["3236 {}"])
+        self._save_constraints_log(["3236 {}"])
         self.filters.requested_constraints = {"3236 {}", "30297 {}"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), [])
-        self.assertEqual(self._read_record(), ["30297 {}", "3236 {}"])
+        self.assertEqual(self._read_constraints_log(), ["30297 {}", "3236 {}"])
 
-    def test_deletes_files_when_no_record_exists(self):
+    def test_deletes_files_when_no_constraints_log_exists(self):
         self._create_data_file()
         self.filters.requested_constraints = {"3236 {}"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), [])
-        self.assertEqual(self._read_record(), ["3236 {}"])
+        self.assertEqual(self._read_constraints_log(), ["3236 {}"])
 
-    def test_writes_record_when_target_is_empty(self):
+    def test_writes_constraints_log_when_target_is_empty(self):
         self.filters.requested_constraints = {"onm:thetao"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
-        self.assertEqual(self._read_record(), ["onm:thetao"])
+        self.assertEqual(self._read_constraints_log(), ["onm:thetao"])
 
     def test_does_nothing_in_simulation_mode(self):
         self._create_data_file()
         self.filters.simulation = True
         self.filters.requested_constraints = {"3236 {}"}
 
-        self.filters._remove_stale_files()
+        self._check_and_record()
 
         self.assertEqual(os.listdir(self.target), ["a.pp"])
-        self.assertFalse(os.path.exists(self.record_path))
+        self.assertFalse(os.path.exists(self.constraints_log_path))
 
 
 class TestSkipExistingPpFiles(unittest.TestCase):
