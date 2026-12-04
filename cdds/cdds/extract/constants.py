@@ -6,7 +6,7 @@ purposes) for CDDS Extract.
 """
 import logging
 
-CONSTRAINTS_LOG_PATH = "{}/extract/{}_extracted_constraints.json"
+CONSTRAINTS_LOG_PATH = "{}/extract/{}_extracted_constraints_log.json"
 DATESTAMP_PATTERN = "{}{:02d}{:02d}"
 DEHALO_PREFIX = 'dehalo_temp_'
 EXTRACT_COMMAND = (

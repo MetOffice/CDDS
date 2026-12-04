@@ -609,7 +609,7 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp_dir.name, "extract"))
         self.target = os.path.join(self.tmp_dir.name, "ap5")
         os.makedirs(self.target)
-        self.constraints_log_path = os.path.join(self.tmp_dir.name, "extract", "ap5_extracted_constraints.json")
+        self.constraints_log_path = os.path.join(self.tmp_dir.name, "extract", "ap5_extracted_constraints_log.json")
         self.filters = Filters(procdir=self.tmp_dir.name)
         self.filters.target = self.target
         self.filters.stream = "ap5"

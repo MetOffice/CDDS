@@ -265,6 +265,8 @@ class Filters(object):
             elif get_streamtype(stream) == STREAMTYPE_NC:
                 status, self.mass_cmd, error, code = self._mass_cmd_get_nc()
         else:
+            # Delete any existing files lacking newly requested constraints so they are re-extracted,
+            # then log the constraints used for this run.
             self._remove_stale_files()
             self._write_constraints_log()
             if get_streamtype(stream) == STREAMTYPE_PP:
@@ -280,7 +282,7 @@ class Filters(object):
         """Delete the stream's existing files unless the extracted constraints log shows
         they contain every requested constraint.
 
-        The constraints log is ``<proc_dir>/extract/<stream>_extracted_constraints.json``,
+        The constraints log is ``<proc_dir>/extract/<stream>_extracted_constraints_log.json``,
         written by ``_write_constraints_log``. Existing files in the stream's input
         directory are kept only if the constraints log exists and every constraint in the
         current request is already in it. If the request contains any constraint not in
