@@ -630,6 +630,8 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.filters._write_constraints_log()
 
     def test_keeps_files_and_updates_constraints_log_when_request_is_subset(self):
+        # Existing files already contain everything requested (e.g. resumed run or variables removed),
+        # so they must be kept to preserve the skip of redundant MASS retrievals
         self._create_dummy_previously_extracted_file()
         self._save_constraints_log(["3236 {}", "5216 {}"])
         self.filters.requested_constraints = {"3236 {}"}
@@ -639,19 +641,9 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.assertEqual(os.listdir(self.target), ["a.pp"])
         self.assertEqual(self._read_constraints_log(), ["3236 {}"])
 
-    def test_deletes_files_when_removed_constraint_is_requested_again(self):
-        self._create_dummy_previously_extracted_file()
-        self._save_constraints_log(["3236 {}", "5216 {}"])
-        self.filters.requested_constraints = {"3236 {}"}
-        self._check_and_record()
-        self.filters.requested_constraints = {"3236 {}", "5216 {}"}
-
-        self._check_and_record()
-
-        self.assertEqual(os.listdir(self.target), [])
-        self.assertEqual(self._read_constraints_log(), ["3236 {}", "5216 {}"])
-
     def test_deletes_files_and_updates_constraints_log_when_request_has_new_constraints(self):
+        # Existing files lack the newly requested constraints (#1254), so they must be deleted
+        # and re-retrieved, otherwise MIP Convert later fails with "No cubes found"
         self._create_dummy_previously_extracted_file()
         self._save_constraints_log(["3236 {}"])
         self.filters.requested_constraints = {"3236 {}", "30297 {}"}
@@ -662,6 +654,8 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         self.assertEqual(self._read_constraints_log(), ["30297 {}", "3236 {}"])
 
     def test_deletes_files_when_no_constraints_log_exists(self):
+        # Without a log the contents of existing files are unknown (e.g. extracted before this fix),
+        # so they must be deleted and re-retrieved rather than assumed complete
         self._create_dummy_previously_extracted_file()
         self.filters.requested_constraints = {"3236 {}"}
 
