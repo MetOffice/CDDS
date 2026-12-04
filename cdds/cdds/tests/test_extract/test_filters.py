@@ -626,6 +626,8 @@ class TestExtractedConstraintsLog(unittest.TestCase):
         open(os.path.join(self.target, "a.pp"), "w").close()
 
     def _check_and_record(self):
+        # Replicates the behavior of the extraction process where stale files are removed
+        # and the constraints log is updated accordingly in filters.py
         self.filters._remove_stale_files()
         self.filters._write_constraints_log()
 
