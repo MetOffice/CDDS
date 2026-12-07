@@ -107,8 +107,8 @@ INVENTORY_DB_FILENAME = 'inventory_cmip7'
 INVENTORY_ROOT_DIR = os.path.join(os.environ['CDDS_ETC'], 'inventory')
 INVENTORY_FACET_LIST = ["mip_era", "mip", "institution", "model", "experiment", "variant", "region", "frequency",
                         "variable", "suffix", "grid", "status", "timestamp"]
-INVENTORY_HEADINGS = ['Mip Era', 'Mip', 'Institute', 'Model', 'Experiment', 'Variant', 'Frequency', 'Variable Name',
-                      'Suffix', 'Grid', 'Status', 'Version', 'Facet String']
+INVENTORY_HEADINGS = ['Mip Era', 'Mip', 'Institute', 'Model', 'Experiment', 'Variant', 'Region', 'Frequency',
+                      'Variable Name', 'Suffix', 'Grid', 'Status', 'Version', 'Facet String']
 INVENTORY_HEADINGS_FORMAT = '{:7} {:6} {:10} {:18} {:15} {:10} {:10} {:20} {:16} {:4} {:10} {:10} {:10}'
 LOG_DIRECTORY = 'log'
 LOG_TIMESTAMP_FORMAT = '%Y-%m-%dT%H%MZ'
