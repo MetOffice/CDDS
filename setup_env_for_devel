@@ -6,23 +6,20 @@ export CDDS_PACKAGES="cdds mip_convert"
 CDDS_HOME=$(readlink -f ~cdds)
 DEV_ENV='cdds-4.0_dev-2'
 
-if [[ "$(hostname -f)" =~ "spice.sc" ]]; then
-    CONDA=/opt/conda/bin/activate
-    DEV_ENV="${CDDS_HOME}/conda_environments/${DEV_ENV}"
-elif [[ "$(hostname -f)" =~ "jasmin" ]]; then
-    CONDA=${CDDS_HOME}/software/miniforge3/bin/activate
-    DEV_ENV="${CDDS_HOME}/conda_environments/${DEV_ENV}"
-elif [[ "$(hostname -f)" =~ "jc" ]]; then
-    CONDA=${CDDS_HOME}/software/miniforge3/bin/activate
-    DEV_ENV="${CDDS_HOME}/conda_environments/${DEV_ENV}"
-else
-    CONDA=${CDDS_HOME}/software/miniconda3/bin/activate
+# Use CONDA_EXE to locate the activate script
+if [ -z "$CONDA_EXE" ]; then
+    echo "Error: CONDA_EXE environment variable is not set"
+    return 1
 fi
 
-if [ -f ${CONDA} ]; then
-    . ${CONDA} ${DEV_ENV}
+CONDA="$(dirname "$CONDA_EXE")/activate"
+DEV_ENV="${CDDS_HOME}/conda_environments/${DEV_ENV}"
+
+if [ -f "${CONDA}" ]; then
+    . "${CONDA}" "${DEV_ENV}"
 else
-    echo "Could not locate CDDS miniconda environment"
+    echo "Could not locate conda activate script at: ${CONDA}"
+    return 1
 fi
 
 for CDDS_PACKAGE in $CDDS_PACKAGES
