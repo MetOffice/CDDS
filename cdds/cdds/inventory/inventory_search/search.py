@@ -6,6 +6,8 @@ from cdds.inventory.dao import DBVariable
 from cdds.inventory.db_models import build_sql_query, connect, execute_query
 from cdds.common.mass import mass_list_dir
 
+CMIP7_DRS_ROOT = 'MIP-DRS7'
+
 
 def perform_user_query(facets, arguments):
     """Creates an SQL query from a facets dictionary which is then used to query
@@ -49,6 +51,7 @@ def print_query(rows, arguments):
                   db_variable_instance.model,
                   db_variable_instance.experiment,
                   db_variable_instance.variant,
+                  db_variable_instance.region,
                   db_variable_instance.frequency,
                   db_variable_instance.name,
                   db_variable_instance.suffix,
@@ -62,7 +65,7 @@ def print_query(rows, arguments):
 
         print(INVENTORY_HEADINGS_FORMAT.format(*printed_fields))
 
-        if arguments.show_location and arguments.mass_suffix != "production/":
+        if arguments.show_location:
             get_mass_file_paths(fields, arguments)
 
     print('')
@@ -81,8 +84,8 @@ def get_mass_file_paths(fields, arguments):
     """
     files_in_mass = []
     # Construct a path to check in MASS
-    root_path = arguments.mass_suffix
-    path = root_path + '/'.join(fields)
+    root_path = arguments.mass_location.rstrip("/")
+    path = root_path + '/' + CMIP7_DRS_ROOT + '/' + '/'.join(fields)
     files_in_mass = mass_list_dir(path, False)
 
     if not files_in_mass:
