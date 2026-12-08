@@ -65,20 +65,20 @@ expected to do this part.
 
 - [x] When `move_in_mass` has completed, check for errors in the log file: `$CDDS_PROC_DIR/archive/log/move_in_mass_<date-time>.log`
 
-!!! info
-    Use `grep` to search for any `CRITICAL` messages in the log file:
-    ```bash
-    grep "CRITICAL" $CDDS_PROC_DIR/archive/log/move_in_mass_<date-time>.log
-    ```
-    The `<date-time>` must be replaced to the time stamp of the log file.
-
-!!! warning
+!!! note
     If `move_in_mass` stops with `Moving failed` and the log reports
     `Target MASS directory "..." already exists`, a directory for that version is already
     present in the target state (usually an empty leftover from a previously failed move).
     Data sets before this one have been moved; the remaining ones have not. Inspect the
     directory with `moo ls -R <path>`; if it is a stale leftover, remove it and re-run
     `move_in_mass`. Data sets already moved will not be moved again.
+
+!!! info
+    Use `grep` to search for any `CRITICAL` messages in the log file:
+    ```bash
+    grep "CRITICAL" $CDDS_PROC_DIR/archive/log/move_in_mass_<date-time>.log
+    ```
+    The `<date-time>` must be replaced to the time stamp of the log file.
 
 - [x] Confirm that the last line includes the phrase `Moving complete`.
 
