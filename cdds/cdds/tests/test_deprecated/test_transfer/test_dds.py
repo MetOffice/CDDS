@@ -201,8 +201,7 @@ class TestMooseMove(unittest.TestCase):
     def test_move_atom_skips_mkdir_when_parent_exists(self):
         mock_dir_exists = util.create_patch(
             self, "cdds.deprecated.transfer.moo_cmd.dir_exists")
-        mock_dir_exists.side_effect = lambda path, simulation: (
-            path == "moose/available")
+        mock_dir_exists.side_effect = lambda path: path == "moose/available"
         self.xfer._move_atom("moose/embargoed/v1", "moose/available/v1")
         self.mock_moo.assert_called_once_with(
             "mv", ["moose/embargoed/v1", "moose/available/v1"],
