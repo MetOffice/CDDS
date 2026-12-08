@@ -109,7 +109,7 @@ INVENTORY_FACET_LIST = ["mip_era", "mip", "institution", "model", "experiment", 
                         "variable", "suffix", "grid", "status", "timestamp"]
 INVENTORY_HEADINGS = ['Mip Era', 'Mip', 'Institute', 'Model', 'Experiment', 'Variant', 'Region', 'Frequency',
                       'Variable Name', 'Suffix', 'Grid', 'Status', 'Version', 'Facet String']
-INVENTORY_HEADINGS_FORMAT = '{:7} {:6} {:10} {:18} {:15} {:10} {:10} {:20} {:16} {:4} {:10} {:10} {:10}'
+INVENTORY_HEADINGS_FORMAT = '{:10} {:6} {:12} {:14} {:14} {:10} {:10} {:15} {:16} {:18} {:10} {:12} {:10}'
 LOG_DIRECTORY = 'log'
 LOG_TIMESTAMP_FORMAT = '%Y-%m-%dT%H%MZ'
 MIP_CONVERT_DATETIME_FORMAT = ('{0.year:04d}-{0.month_of_year:02d}-{0.day_of_month:02d}T'
