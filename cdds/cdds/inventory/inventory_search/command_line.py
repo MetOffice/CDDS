@@ -98,9 +98,15 @@ def check_user_input(input_string):
 
     input_list = input_string.split('.')
 
-    if len(input_list) != len(SEARCH_FACET_LIST):
+    if len(input_list) != (len(SEARCH_FACET_LIST) + 1):
         raise RuntimeError('Incorrect number of arguments. '
                            + '{} given {} required.'.format(len(input_list), len(SEARCH_FACET_LIST)))
+
+    if input_list[0] == 'MIP-DRS7':
+        # Remove the drs root from inputs and search facets, this does not exist in the inventory database
+        input_list = input_list[1:]
+    else:
+        raise RuntimeError('Expected MIP-DRS7 as first search facet, got ' + input_list[0])
 
     if '' in input_list:
         empty_arguments = [str(i + 1)
