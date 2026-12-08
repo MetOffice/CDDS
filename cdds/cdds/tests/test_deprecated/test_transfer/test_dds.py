@@ -192,12 +192,37 @@ class TestMooseMove(unittest.TestCase):
         mock_dir_exists = util.create_patch(
             self, "cdds.deprecated.transfer.moo_cmd.dir_exists")
         mock_dir_exists.return_value = False
-        self.xfer._move_atom("moose/old", "moose/new")
-        expected_call = [
-            call("mkdir", ["-p", "moose/new"], simulation=False),
-            call("mv", ["moose/old/*", "moose/new"], simulation=False),
-            call("rmdir", ["--force", "moose/old"], simulation=False)]
-        self.mock_moo.assert_has_calls(expected_call)
+        self.xfer._move_atom("moose/embargoed/v1", "moose/available/v1")
+        self.assertEqual(self.mock_moo.call_args_list, [
+            call("mkdir", ["-p", "moose/available"], simulation=False),
+            call("mv", ["moose/embargoed/v1", "moose/available/v1"],
+                 simulation=False)])
+
+    def test_move_atom_skips_mkdir_when_parent_exists(self):
+        mock_dir_exists = util.create_patch(
+            self, "cdds.deprecated.transfer.moo_cmd.dir_exists")
+        mock_dir_exists.side_effect = lambda path, simulation: (
+            path == "moose/available")
+        self.xfer._move_atom("moose/embargoed/v1", "moose/available/v1")
+        self.mock_moo.assert_called_once_with(
+            "mv", ["moose/embargoed/v1", "moose/available/v1"],
+            simulation=False)
+
+    def test_move_atom_rejects_existing_target(self):
+        mock_dir_exists = util.create_patch(
+            self, "cdds.deprecated.transfer.moo_cmd.dir_exists")
+        mock_dir_exists.return_value = True
+        with self.assertRaisesRegex(IOError, "moose/new.*already exists"):
+            self.xfer._move_atom("moose/old", "moose/new")
+        self.mock_moo.assert_not_called()
+
+    def test_move_atom_simulation_skips_target_check(self):
+        self.xfer._simulation = True
+        self.xfer._move_atom("moose/embargoed/v1", "moose/available/v1")
+        self.assertEqual(self.mock_moo.call_args_list, [
+            call("mkdir", ["-p", "moose/available"], simulation=True),
+            call("mv", ["moose/embargoed/v1", "moose/available/v1"],
+                 simulation=True)])
 
     def fake_single_ls(self, mock_output):
         # Mock a single ls with a single fake list of output.
