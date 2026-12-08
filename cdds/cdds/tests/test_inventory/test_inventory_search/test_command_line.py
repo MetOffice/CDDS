@@ -11,20 +11,20 @@ class TestCheckInventoryUserInput(unittest.TestCase):
         self.maxDiff = None
 
     def test_check_user_input_success(self):
-        test_input = 'CMIP7.*.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u.g126'
+        test_input = 'MIP-DRS7.CMIP7.*.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u.g126'
         test_expected = ['CMIP7', '*', 'UKNCSP', 'UKCM2-0-LL', '1pctCO2', 'r1i1p1f1', 'glb', 'mon', 'siconc',
                          'tavg-u-hxy-u', 'g126']
         test_result = check_user_input(test_input)
         self.assertEqual(test_expected, test_result)
 
     def test_check_user_input_incorrect_num_args(self):
-        test_input = 'CMIP7.CMIP.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u'
+        test_input = 'MIP-DRS7.CMIP7.CMIP.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u'
         with self.assertRaises(RuntimeError) as context:
             check_user_input(test_input)
         self.assertIn('Incorrect number of arguments.', str(context.exception))
 
     def test_check_user_input_empty_argument(self):
-        test_input = 'CMIP7..UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u.g126'
+        test_input = 'MIP-DRS7.CMIP7..UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.siconc.tavg-u-hxy-u.g126'
         with self.assertRaises(RuntimeError) as context:
             check_user_input(test_input)
         self.assertIn('Empty argument given in position(s)', str(context.exception))
