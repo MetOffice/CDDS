@@ -215,7 +215,7 @@ class TestMooseMove(unittest.TestCase):
             self.xfer._move_atom("moose/old", "moose/new")
         self.mock_moo.assert_not_called()
 
-    def test_move_atom_simulation_skips_target_check(self):
+    def test_move_atom_simulation_mode_skips_target_check(self):
         self.xfer._simulation = True
         self.xfer._move_atom("moose/embargoed/v1", "moose/available/v1")
         self.assertEqual(self.mock_moo.call_args_list, [
