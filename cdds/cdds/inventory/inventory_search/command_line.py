@@ -52,16 +52,16 @@ def parse_args():
     epilog = (
         'Example usage:\n\n'
         '  Everything for one model and experiment:\n'
-        '    `search_inventory CMIP7.*.*.UKCM2-0-LL.1pctCO2.*.*.*.*.*.*`\n\n'
-        '  One variable, with locations in MASS:\n'
-        '    `search_inventory CMIP7.CMIP.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.tas.tavg-h2m-hxy-u.g110 -s`'
+        '    `search_inventory MIP-DRS7.CMIP7.*.*.UKCM2-0-LL.1pctCO2.*.*.*.*.*.*`\n\n'
+        '  Search with locations in MASS:\n'
+        '    `search_inventory MIP-DRS7.CMIP7.CMIP.UKNCSP.UKCM2-0-LL.1pctCO2.r1i1p1f1.glb.mon.tas.tavg-h2m-hxy-u.* -s`'
     )
-    parser = argparse.ArgumentParser('A commandline tool for querying the inventory_cmip7.db database.',
+    parser = argparse.ArgumentParser('A command line tool for querying the inventory_cmip7.db database.',
                                      formatter_class=argparse.RawDescriptionHelpFormatter, epilog=epilog)
     parser.add_argument('facet_pattern',
                         help='Facet pattern to search for in the format '
-                        '<mip_era>.<mip>.<institution>.<model>.<experiment>.<variant>.<region>.<frequency>.<variable>.'
-                        '<suffix>.<grid>. Any facet may be replaced by a * to act as a wildcard.')
+                        '<drs_root>.<mip_era>.<mip>.<institution>.<model>.<experiment>.<variant>.<region>.<frequency>.'
+                        '<variable>.<suffix>.<grid>. Any facet may be replaced by a * to act as a wildcard.')
     parser.add_argument('-s', '--show_location',
                         help='Flag to show individual file locations in MASS',
                         action='store_true')
