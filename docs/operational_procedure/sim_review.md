@@ -72,6 +72,14 @@ expected to do this part.
     ```
     The `<date-time>` must be replaced to the time stamp of the log file.
 
+!!! warning
+    If `move_in_mass` stops with `Moving failed` and the log reports
+    `Target MASS directory "..." already exists`, a directory for that version is already
+    present in the target state (usually an empty leftover from a previously failed move).
+    Data sets before this one have been moved; the remaining ones have not. Inspect the
+    directory with `moo ls -R <path>`; if it is a stale leftover, remove it and re-run
+    `move_in_mass`. Data sets already moved will not be moved again.
+
 - [x] Confirm that the last line includes the phrase `Moving complete`.
 
 - [x] Check the message queue to confirm that messages are waiting for processing.
