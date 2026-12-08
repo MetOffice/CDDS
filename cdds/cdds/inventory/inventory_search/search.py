@@ -65,7 +65,7 @@ def print_query(rows, arguments):
 
         print(INVENTORY_HEADINGS_FORMAT.format(*printed_fields))
 
-        if arguments.show_location:
+        if arguments.show_location or arguments.directories_only:
             get_mass_file_paths(fields, arguments)
 
     print('')
