@@ -39,25 +39,27 @@ def print_query(rows, arguments):
     arguments : argparse.Namespace
         Contains the user arguments and default arguments
     """
-
     print('')
     print(INVENTORY_HEADINGS_FORMAT.format(*INVENTORY_HEADINGS))
 
     for row in rows:
         db_variable_instance = DBVariable(row)
-        fields = [db_variable_instance.mip_era,
-                  db_variable_instance.mip,
-                  db_variable_instance.institute,
-                  db_variable_instance.model,
-                  db_variable_instance.experiment,
-                  db_variable_instance.variant,
-                  db_variable_instance.region,
-                  db_variable_instance.frequency,
-                  db_variable_instance.name,
-                  db_variable_instance.suffix,
-                  db_variable_instance.grid,
-                  db_variable_instance.status,
-                  db_variable_instance.version]
+        fields = [
+            CMIP7_DRS_ROOT,
+            db_variable_instance.mip_era,
+            db_variable_instance.mip,
+            db_variable_instance.institute,
+            db_variable_instance.model,
+            db_variable_instance.experiment,
+            db_variable_instance.variant,
+            db_variable_instance.region,
+            db_variable_instance.frequency,
+            db_variable_instance.name,
+            db_variable_instance.suffix,
+            db_variable_instance.grid,
+            db_variable_instance.status,
+            db_variable_instance.version
+        ]
 
         # print a facet string as well for easy copy and pasting
         facet_string = ".".join(fields[:-2])
@@ -85,7 +87,7 @@ def get_mass_file_paths(fields, arguments):
     files_in_mass = []
     # Construct a path to check in MASS
     root_path = arguments.mass_location.rstrip("/")
-    path = root_path + '/' + CMIP7_DRS_ROOT + '/' + '/'.join(fields)
+    path = root_path + '/' + '/'.join(fields)
     files_in_mass = mass_list_dir(path, False)
 
     if not files_in_mass:
