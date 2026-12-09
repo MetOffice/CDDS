@@ -400,6 +400,7 @@ def open_issue(request: Request, issues_dict: dict) -> None:
                 "gh", "issue", "create",
                 "--repo", SIM_METADATA_REPO,
                 "--title", title,
+                "--label", "update_known_issues_auto",
                 "--body-file", "-",
             ],
             input=json.dumps(issues_dict, indent=2),
