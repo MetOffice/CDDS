@@ -415,6 +415,8 @@ def main_update_variables_from_validate() -> None:
     args = arg_parser()
     request = read_request(args.request)
     plugin = PluginStore.instance().get_plugin()
+    if plugin._mip_era != "CMIP7":
+        raise RuntimeError("This tool currently supports CMIP7 requests only.")
     prepare_dir = Path(plugin.proc_directory(request)) / "prepare" / "log"
     logger = get_logger(prepare_dir)
 
