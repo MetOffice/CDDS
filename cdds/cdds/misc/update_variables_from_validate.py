@@ -405,7 +405,7 @@ def open_issue(request: Request, issues_dict: dict) -> None:
                     "known issues dictionary.")
     except Exception as e:
         logger.info(f"Failed to automatically open issue on {SIM_METADATA_REPO}: {e}.\n")
-        logger.info(f"Please open manually open an issue here: {KNOWN_ISSUES_TEMPLATE_LINK} and paste the following"
+        logger.info(f"Please open manually open an issue here: {KNOWN_ISSUES_TEMPLATE_LINK} and paste the following "
                     "dictionary into the issue body.")
         logger.info(f"{json.dumps(issues_dict, indent=2)}")
 
