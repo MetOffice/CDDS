@@ -83,10 +83,15 @@ def check_log_type(plugin: CddsPlugin, request: Request) -> tuple[Path, str]:
     request: Request
         The CDDS request file.
 
-    returns
+    Returns
     -------
     tuple[Path, str]
         The path to the log file directory being read and the type of log being looked at ('validate' or 'convert').
+
+    Raises
+    ------
+    RuntimeError
+        If no mip convert or extract validate logs are found.
     """
     extract_log_dir = Path(plugin.proc_directory(request)) / "extract" / "log"
     mip_convert_log_dir = Path(plugin.proc_directory(request)) / "convert" / "log"
