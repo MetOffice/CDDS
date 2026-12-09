@@ -612,15 +612,18 @@ class DataTransfer(object):
         self._log_get_files(mass_path, dest_dir)
         return
 
-    def _move_atom(self, old_atom, new_atom):
-        # Moves the files contained in directory old_atom on MASS to
-        # new_atom. Tidies away (now empty) directory old_atom after
-        # successful move.
-        if not moo_cmd.dir_exists(new_atom, simulation=self._simulation):
-            moo_cmd.mkdir(new_atom, simulation=self._simulation)
-        moo_cmd.mv("{}/*".format(old_atom), new_atom,
-                   simulation=self._simulation)
-        moo_cmd.rmdir(old_atom, simulation=self._simulation)
+    def _move_atom(self, old_atom: str, new_atom: str) -> None:
+        # Simulation cannot determine whether a MASS directory exists.
+        if not self._simulation and moo_cmd.dir_exists(new_atom):
+            raise IOError('Target MASS directory "{}" already exists; check '
+                          'it and remove it if it is a stale leftover before '
+                          're-running'.format(new_atom))
+        # moo mv does not create missing parent directories, and
+        # moo mkdir -p fails if the directory already exists.
+        parent = os.path.dirname(new_atom)
+        if self._simulation or not moo_cmd.dir_exists(parent):
+            moo_cmd.mkdir(parent, simulation=self._simulation)
+        moo_cmd.mv(old_atom, new_atom, simulation=self._simulation)
         return
 
     def _list_atoms(self, mass_base, drs_var):
