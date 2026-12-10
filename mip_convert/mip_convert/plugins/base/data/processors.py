@@ -493,15 +493,23 @@ def snc_calc(variable_cube, tile_fraction_cube, land_fraction_cube, land_class=N
         A cube containing the snow fraction of each grid cell as a percentage
         of the land area in the grid cell.
     """
+    # Map land class to selected pseudo-levels and build constriants for those levels. (e.g. 'iceElev' maps to
+    # pseudo-level IDs 901–925).
     pseudo_constraint = _pseudo_constraint(land_class)
+
+    # Extract only the relevant pseudo-levels from both cubes.
     variable_cube = variable_cube.extract(pseudo_constraint)
     tile_fraction_cube = tile_fraction_cube.extract(pseudo_constraint)
 
     SWE_MIN = 0.1
+    # For each tile, it map snow amounts greater than 0.1 kg/m² as 1, and values at or below 0.1 kg/m² as 0.
     variable_cube.data[variable_cube.data <= SWE_MIN] = 0.0
     variable_cube.data[variable_cube.data > SWE_MIN] = 1.0
+    # Multiply by tile fraction to get contribution to grid cell.
     variable_cube = variable_cube.copy(variable_cube.data * tile_fraction_cube.data)
+    # Sum across the selected pseudo-levels, multiply by 100 * land fraction).
     cube = variable_cube.collapsed('pseudo_level', SUM) * 100 * land_fraction_cube
+
     return cube
 
 
