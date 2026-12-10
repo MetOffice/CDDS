@@ -3,5 +3,5 @@
 from cdds.versions import get_version
 
 _DEV = True
-_NUMERICAL_VERSION = '4.0.10'
+_NUMERICAL_VERSION = '4.0.9'
 __version__ = get_version('cdds')
