@@ -68,7 +68,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-408-november-30-2026" class="md-skip">
+        <a href="#release-409-december-10-2026" class="md-skip">
           Skip to content
         </a>
       
@@ -378,6 +378,13 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-409-december-10-2026" class="md-nav__link">
+    Release 4.0.9 December 10, 2026
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#release-408-november-30-2026" class="md-nav__link">
@@ -2271,6 +2278,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#release-409-december-10-2026" class="md-nav__link">
+    Release 4.0.9 December 10, 2026
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-408-november-30-2026" class="md-nav__link">
     Release 4.0.8 November 30, 2026
   </a>
@@ -3022,6 +3036,27 @@
 
   <h1>Changelog (CDDS)</h1>
 
+<h2 id="release-409-december-10-2026">Release 4.0.9 December 10, 2026</h2>
+<ul>
+<li>
+<p>Add CMIP7 support for the HadGEM3-GC31-MM model, including grid configuration and mappings (#1252)</p>
+</li>
+<li>
+<p>Allow <code>cdds_remove_failed_variables</code> to optionally create a known-issues GitHub issue for variables with missing <abbr title="Spatial and Temporal Averaging and Storage Handling.">STASH</abbr> (<code>--create_issue</code>; CMIP7 requests only) (#1244)</p>
+</li>
+<li>
+<p>Correct sizing information for UKCM2-0-LL 3-hourly data (#1273)</p>
+</li>
+<li>
+<p>Improve <code>move_in_mass</code> handling of target directories and parent directories; report an actionable error if the target already exists (#1275)</p>
+</li>
+<li>
+<p>Update <code>search_inventory</code> to support CMIP7 <abbr title="Model Intercomparison Project, e.g. ScenarioMIP.">MIP</abbr>-DRS7 facets and display MASS file locations or directories ( #1259)</p>
+</li>
+<li>
+<p>Update environment setup scripts to find Conda using <code>CONDA_EXE</code> rather than host-specific paths (#1271)</p>
+</li>
+</ul>
 <h2 id="release-408-november-30-2026">Release 4.0.8 November 30, 2026</h2>
 <ul>
 <li>
