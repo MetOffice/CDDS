@@ -1,3 +1,12 @@
+## Release 4.0.9 December 10, 2026
+
+- Add CMIP7 support for the HadGEM3-GC31-MM model, including grid configuration and mappings (#1252)
+- Allow `cdds_remove_failed_variables` to optionally create a known-issues GitHub issue for variables with missing STASH (`--create_issue`; CMIP7 requests only) (#1244)
+- Correct sizing information for UKCM2-0-LL 3-hourly data (#1273)
+- Improve `move_in_mass` handling of target directories and parent directories; report an actionable error if the target already exists (#1275)
+- Update `search_inventory` to support CMIP7 MIP-DRS7 facets and display MASS file locations or directories ( #1259)
+- Update environment setup scripts to find Conda using `CONDA_EXE` rather than host-specific paths (#1271)
+
 ## Release 4.0.8 November 30, 2026
 
 - Allow an inverted inventory check to ensure that only variables that have already been published are processed. This is primarily for use when extending a simulation, e.g. adding 100 years to a piControl simulation (#1261) 
