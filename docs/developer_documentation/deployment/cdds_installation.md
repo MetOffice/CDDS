@@ -22,7 +22,7 @@
           ```bash
           wget https://raw.githubusercontent.com/MetOffice/CDDS/refs/tags/<tagname>/environment.yml
           ```
-    - [x] Run this sed command, replacing "X.Y.Z" with the version you're installing e.g. "3.3.1". It will uncomment the `pip` section of the `environment.yml` and set the location of the version you're releasing.
+    - [x] Run this sed command **(replace "X.Y.Z" with the version you're installing e.g. "3.3.1")**. It will uncomment the `pip` section of the `environment.yml` and set the location of the version you're releasing.
           ```bash
           sed -i "s/# - /- /; s/<location>/X.Y.Z/" environment.yml
           ```
