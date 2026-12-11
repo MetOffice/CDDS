@@ -1,7 +1,6 @@
 name: $CDDS_HOME/conda_environments/cdds-4.0_dev-2
 channels:
   - conda-forge
-  - nodefaults
 dependencies:
   - _openmp_mutex=4.5=20_gnu
   - _python_abi3_support=1.0=hd8ed1ab_3
