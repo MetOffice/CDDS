@@ -1660,7 +1660,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Obtain the conda environment file (replace <code>&lt;tagname&gt;</code> with the version you're installing e.g. "v3.3.1").
       <div class="highlight"><pre><span></span><code>wget<span class="w"> </span>https://raw.githubusercontent.com/MetOffice/CDDS/refs/tags/&lt;tagname&gt;/environment.yml
 </code></pre></div></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Run this sed command, replacing "X.Y.Z" with the version you're installing e.g. "3.3.1". It will uncomment the <code>pip</code> section of the <code>environment.yml</code> and set the location of the version you're releasing.
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Run this sed command <strong>(replace "X.Y.Z" with the version you're installing e.g. "3.3.1")</strong>. It will uncomment the <code>pip</code> section of the <code>environment.yml</code> and set the location of the version you're releasing.
       <div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;s/# - /- /; s/&lt;location&gt;/X.Y.Z/&quot;</span><span class="w"> </span>environment.yml
 </code></pre></div></li>
 <li class="task-list-item">

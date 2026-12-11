@@ -1728,6 +1728,11 @@
    commit id: "Next micro release features (vX.Y.Z+1)"
    checkout main
    cherry-pick id: "Update CHANGES.md"</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Before starting the release, it is worth checking everything that is intended to be included in the release
+was cherry-picked to main. <code>git cherry -v origin/main origin/&lt;release_branch&gt;</code> is useful for this.</p>
+</div>
 <h2 id="create-the-deployment-branch">Create the Deployment Branch</h2>
 <p>If this is a new major or minor release i.e <code>X.Y.0</code>, you will need to create a <code>vX.Y_release</code> branch from <code>main</code> if one does not already exist.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>checkout<span class="w"> </span>main
@@ -1770,10 +1775,13 @@ the release branch to <code>main</code>.</p>
 </div>
 </li>
 <li>
-<p>Update the <code>CHANGES.md</code> files with all the relevant changes from the last release.</p>
+<p>Update the <code>CHANGES.md</code> files for <code>cdds</code> and <code>mip_convert</code> with all the relevant changes from the last release.</p>
 <ul>
 <li>Any new files added since the last release that do not have a <code>.py</code> extension are included in <code>MANIFEST.in</code> and <code>setup.py</code> (it is likely these are already covered by the current includes in the <code>MANIFEST.in</code>'s, so you only need to add to these if the release you're undertaking introduces a new file format to <abbr title="Climate Data Dissemination System">CDDS</abbr>).</li>
 <li>The milestone issues filter can be useful to quickly view all the issues completed in the milestone you're releasing see <a href="https://github.com/MetOffice/CDDS/issues?q=is%3Aclosed%20milestone%3A%22CDDS%20v4.0.4%22">here</a> for an example.</li>
+<li>Use the issue # rather than the PR # for references.</li>
+<li>Probably best to list the changes most relevant to users first.</li>
+<li>If either <code>cdds</code> or <code>mip_convert</code> has no changes in this release, add a section stating "- No changes."</li>
 <li>Double check with the rest of the team as to anything important that needs including.</li>
 </ul>
 </li>
@@ -1843,9 +1851,11 @@ This will allow you cherry-pick release notes from the release branch into main.
 <ol>
 <li>
 <p>Ensure local copy of both <code>main</code> and <code>release_branch</code> are up to date.
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>checkout<span class="w"> </span>main
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>main
 git<span class="w"> </span>pull
-git<span class="w"> </span>checkout<span class="w"> </span>v&lt;X.Y&gt;_release
+git<span class="w"> </span>switch<span class="w"> </span>v&lt;X.Y&gt;_release
+git<span class="w"> </span>pull
+git<span class="w"> </span>switch<span class="w"> </span>main
 git<span class="w"> </span>pull
 </code></pre></div></p>
 </li>
