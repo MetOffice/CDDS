@@ -52,7 +52,7 @@ class TestPollAll(TestCase):
 
     def submit(self, workflow, uuid=UUID):
         (self.share_dir / workflow).mkdir(parents=True, exist_ok=True)
-        (self.share_dir / workflow / 'convert_submitted').write_text(f'{uuid}\n')
+        (self.share_dir / workflow / 'conversion_workflow_submitted').write_text(f'{uuid}\n')
 
     def run_poll_all(self, *workflows, complete=()):
         self.env['COMPLETE'] = ' '.join(complete)

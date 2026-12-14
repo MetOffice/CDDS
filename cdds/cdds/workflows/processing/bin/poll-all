@@ -7,17 +7,17 @@
 # non-zero while any workflow is unfinished, so it is retried by the scheduler.
 #
 # A workflow is only checked once run_cdds_convert has written this run's UUID to
-# its convert_submitted marker. cdds_convert runs `cylc clean` before `cylc vip`, so
-# any completion found after that point belongs to the child launched by this run,
-# not a previous run with the same name. It also means children that have not
-# been launched yet are never polled.
+# its conversion_workflow_submitted marker. cdds_convert runs `cylc clean` before
+# `cylc vip`, so any completion found after that point belongs to the child
+# launched by this run, not a previous run with the same name. It also means
+# children that have not been launched yet are never polled.
 set -eu
 
 remaining=0
 for workflow in "$@"; do
     working_directory="${CYLC_WORKFLOW_SHARE_DIR}/${workflow}"
-    submitted_marker="${working_directory}/convert_submitted"
-    completed_marker="${working_directory}/convert_completed"
+    submitted_marker="${working_directory}/conversion_workflow_submitted"
+    completed_marker="${working_directory}/conversion_workflow_completed"
 
     if [[ "$(cat "${completed_marker}" 2>/dev/null)" == "${CYLC_WORKFLOW_UUID}" ]]; then
         # Output already sent by an earlier attempt of this task.

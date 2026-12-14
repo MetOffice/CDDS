@@ -14,4 +14,4 @@ cdds_convert "${REQUEST_PATH}" || exit
 # of the processing workflow. The run's UUID is recorded rather than an empty file,
 # as the share directory can outlive a run (e.g. installs with --no-run-name), and
 # the UUID is unique per run but preserved across restarts.
-echo "${CYLC_WORKFLOW_UUID}" > "${WORKING_DIRECTORY}/convert_submitted"
+echo "${CYLC_WORKFLOW_UUID}" > "${WORKING_DIRECTORY}/conversion_workflow_submitted"
