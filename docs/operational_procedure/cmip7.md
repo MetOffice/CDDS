@@ -576,16 +576,21 @@ the Extract, Convert, QC and Transfer tasks have been completed.
 
 ## Appendix A: Extension of published data
 
-Within CDDS it is possible to extend datasets through subsequent run throughs of additional packages. To extend a simulation the following steps should be taken;
+It is possible to extend datasets through subsequent runs of additional packages. To extend a simulation, follow these steps:
+!!!note
+
+    As of CDDS v4.0.9, CDDS cannot submit dataset extensions to CEDA for publication. Development of this capability is planned for early 2027; queued extension submissions will be processed once it is available.
 
 1. Modify the simulation metadata entry via [this form](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=modify_workflow_metadata.yml) to extend the time range
 2. Generate a [new request file](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=generate_request_file.yml)
 3. Modify the `start_date` field in the `[data]` section to be the previous end of the simulation,  e.g. if extending a `scen7-h` simulation to end in 2150 rather than 2101 the start_date field in the new request MUST be `2101-01-01`.
-4. When running CDDS process include the option `--invert_inventory_check` option -- this will select ONLY variables where existing data appears in the CDDS inventory database rather than deactivating them
+4. Generate the internal variable lists with the inverted inventory check enabled:
+   ```bash
+   prepare_generate_variable_list <path_to_your_request.cfg> --invert_inventory_check
+   ```
 5. Process as usual, but please ensure that the `extension` label is applied to the issue.
 6. Following submission the CDDS team will need to prepare an Errata to declare why a second dataset has been published.
 
-IMPORTANT NOTE: CDDS currently does not have the capability to submit extensions to datasets to CEDA for publication as of CDDS v4.0.9. This is planned for development very early in 2027 and queued submissions will be submitted once this work is complete.
 
 ## Appendix B: Extension of unpublished data
 
