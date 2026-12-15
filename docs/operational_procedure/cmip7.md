@@ -356,8 +356,8 @@ This process can be monitored via the cylc gui or cylc review. If a workflow has
 A single cylc workflow will be launched by the `cdds_convert` command which requires monitoring by the user to handle any issues encountered. 
 This can be done using cylchub, the cylc tui command or the cylc review service.
 
-Conversion workflows will usually be named `cdds_<workflow_base_name>_<stream>` and each stream will 
-run completely independently.
+Conversion workflows will usually be named `cdds_<workflow_base_name>`. Each stream is processed by its own set of 
+tasks within that workflow, named with a `_<stream>` suffix.
 If a workflow has issues, due to task failure, it will stall, and you will receive an e-mail.
 
 If you hit issues or are unsure how to proceed update the *CDDS operational simulation issue* for your package with 
@@ -382,7 +382,7 @@ The conversion workflows run the following steps:
         * If the issue appears to be due to MASS issues you can re-run the failed CDDS Extract job by re-triggering the 
           `run_extract_<stream>` task via the cylc gui or via the cylc command line tools:
           ```
-          cylc trigger cdds_<workflow_base_name>_<stream> run_extract_<stream>:failed
+          cylc trigger 'cdds_<workflow_base_name>//*/run_extract_<stream>:failed'
           ```
         * If in doubt update your *CDDS operational simulation issue* and contact [CDDS Team](mailto:cdds@metoffice.gov.uk) for advice.
 
