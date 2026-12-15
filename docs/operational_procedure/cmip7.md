@@ -57,7 +57,6 @@ Attempts to register workflow metadata that do not match the definition in the [
     critically important that the information in these files is correct. Once data has been published it takes a 
     non-trivial amount of effort to correct the problem, so please check that the data provided here is correct.
 
-
 ## 2. Request file generation
 
 The request file is the core control file used to control CDDS and simulations need to be registered in order to generate one.  
