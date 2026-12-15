@@ -14,6 +14,7 @@
 set -eu
 
 remaining=0
+queued=()
 for workflow in "$@"; do
     working_directory="${CYLC_WORKFLOW_SHARE_DIR}/${workflow}"
     submitted_marker="${working_directory}/conversion_workflow_submitted"
@@ -25,7 +26,7 @@ for workflow in "$@"; do
     fi
 
     if [[ "$(cat "${submitted_marker}" 2>/dev/null)" != "${CYLC_WORKFLOW_UUID}" ]]; then
-        echo "${workflow}: not yet submitted by this run."
+        queued+=("${workflow}")
         remaining=$((remaining + 1))
         continue
     fi
@@ -35,13 +36,21 @@ for workflow in "$@"; do
         cylc message -- "${CYLC_WORKFLOW_ID}" "${CYLC_TASK_JOB}" "${workflow}"
         echo "${CYLC_WORKFLOW_UUID}" > "${completed_marker}"
     else
-        echo "${workflow}: not yet complete."
+        echo "${workflow}: running, not yet complete."
         remaining=$((remaining + 1))
     fi
 done
 
-echo "${remaining} workflow(s) not yet complete."
+if (( ${#queued[@]} > 0 )); then
+    echo "Packages not launched yet (the first package is launched as soon as this workflow starts;"
+    echo "each later one is launched once this poller has seen the one before it complete):"
+    printf '  %s\n' "${queued[@]}"
+fi
 # Exit codes are truncated to 8 bits, so a count could wrap round to 0.
 if (( remaining > 0 )); then
+    echo "This job exits with an error on purpose because not all conversion workflows have completed."
+    echo "Cylc will automatically run this check again after the delay set by the poller's"
+    echo "'execution retry delays' in flow.cylc. This is expected."
     exit 1
 fi
+echo "All conversion workflows complete."
