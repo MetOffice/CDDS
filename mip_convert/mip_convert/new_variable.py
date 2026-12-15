@@ -723,6 +723,8 @@ class Variable(object):
                 reference_time = iris.coords.DimCoord(np.array([0.5]), standard_name='forecast_reference_time',
                                                       units=units)
                 self.cube.add_aux_coord(reference_time, data_dims=None)
+            if self.cube.coords('Ice category'):
+                self.cube.coord('Ice category').rename('category maximum thickness')
             all_cube_coords = {(coord.name(), guess_coord_axis(coord)): coord for coord in self.cube.coords()}
             cube_axis_directions = [axis_direction for (_, axis_direction) in list(all_cube_coords.keys())]
             self.logger.debug('All cube coordinates: {}'.format(list(all_cube_coords.keys())))
