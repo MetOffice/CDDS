@@ -57,6 +57,7 @@ Attempts to register workflow metadata that do not match the definition in the [
     critically important that the information in these files is correct. Once data has been published it takes a 
     non-trivial amount of effort to correct the problem, so please check that the data provided here is correct.
 
+
 ## 2. Request file generation
 
 The request file is the core control file used to control CDDS and simulations need to be registered in order to generate one.  
@@ -573,4 +574,26 @@ the Extract, Convert, QC and Transfer tasks have been completed.
 
 2. Update and close the *CDDS operational simulation issue*.
   
+
+## Appendix A: Extension of published data
+
+Within CDDS it is possible to extend datasets through subsequent run throughs of additional packages. To extend a simulation the following steps should be taken;
+
+1. Modify the simulation metadata entry via [this form](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=modify_workflow_metadata.yml) to extend the time range
+2. Generate a [new request file](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=generate_request_file.yml)
+3. Modify the `start_date` field in the `[data]` section to be the previous end of the simulation,  e.g. if extending a `scen7-h` simulation to end in 2150 rather than 2101 the start_date field in the new request MUST be `2101-01-01`.
+4. When running CDDS process include the option `--invert_inventory_check` option -- this will select ONLY variables where existing data appears in the CDDS inventory database rather than deactivating them
+5. Process as usual, but please ensure that the `extension` label is applied to the issue.
+6. Following submission the CDDS team will need to prepare an Errata to declare why a second dataset has been published.
+
+IMPORTANT NOTE: CDDS currently does not have the capability to submit extensions to datasets to CEDA for publication as of CDDS v4.0.9. This is planned for development very early in 2027 and queued submissions will be submitted once this work is complete.
+
+## Appendix B: Extension of unpublished data
+
+If processing is large it may be sensible to break a long time series into multiple request files each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.
+
+If attempting this please ensure that each request file has the same `data_version` value in the `[data]` section of the request, and note that CDDS does not allow archiving where there is a gap to existing data. For example if there is data in MASS for 1850-1950 it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.
+
+If you feel that you need to use this method please contact the CDDS team for advice.
+
 
