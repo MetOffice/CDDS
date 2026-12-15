@@ -602,6 +602,20 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#appendix-a-extension-of-published-data" class="md-nav__link">
+    Appendix A: Extension of published data
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-b-extension-of-unpublished-data" class="md-nav__link">
+    Appendix B: Extension of unpublished data
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1815,6 +1829,20 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#appendix-a-extension-of-published-data" class="md-nav__link">
+    Appendix A: Extension of published data
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#appendix-b-extension-of-unpublished-data" class="md-nav__link">
+    Appendix B: Extension of unpublished data
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2571,6 +2599,21 @@ The process can be undertaken manually by.</p>
 <p>Update and close the <em><abbr title="Climate Data Dissemination System">CDDS</abbr> operational <abbr title="A particular model run, with associated workflow identifier, which is defined by an experiment and has an assigned variant label.">simulation</abbr> issue</em>.</p>
 </li>
 </ol>
+<h2 id="appendix-a-extension-of-published-data">Appendix A: Extension of published data</h2>
+<p>Within <abbr title="Climate Data Dissemination System">CDDS</abbr> it is possible to extend datasets through subsequent run throughs of additional <abbr title="Identifiers indicating the phase of CDDS processing.">packages</abbr>. To extend a <abbr title="A particular model run, with associated workflow identifier, which is defined by an experiment and has an assigned variant label.">simulation</abbr> the following steps should be taken;</p>
+<ol>
+<li>Modify the <abbr title="A particular model run, with associated workflow identifier, which is defined by an experiment and has an assigned variant label.">simulation</abbr> metadata entry via <a href="https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=modify_workflow_metadata.yml">this form</a> to extend the time range</li>
+<li>Generate a <a href="https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=generate_request_file.yml">new <abbr title="Information about a simulation used by all CDDS components.">request file</abbr></a></li>
+<li>Modify the <code>start_date</code> field in the <code>[data]</code> section to be the previous end of the <abbr title="A particular model run, with associated workflow identifier, which is defined by an experiment and has an assigned variant label.">simulation</abbr>,  e.g. if extending a <code>scen7-h</code> <abbr title="A particular model run, with associated workflow identifier, which is defined by an experiment and has an assigned variant label.">simulation</abbr> to end in 2150 rather than 2101 the start_date field in the new request MUST be <code>2101-01-01</code>.</li>
+<li>When running <abbr title="Climate Data Dissemination System">CDDS</abbr> process include the option <code>--invert_inventory_check</code> option -- this will select ONLY variables where existing data appears in the <abbr title="Climate Data Dissemination System">CDDS</abbr> inventory database rather than deactivating them</li>
+<li>Process as usual, but please ensure that the <code>extension</code> label is applied to the issue.</li>
+<li>Following submission the <abbr title="Climate Data Dissemination System">CDDS</abbr> team will need to prepare an Errata to declare why a second dataset has been published.</li>
+</ol>
+<p>IMPORTANT NOTE: <abbr title="Climate Data Dissemination System">CDDS</abbr> currently does not have the capability to submit extensions to datasets to CEDA for publication as of <abbr title="Climate Data Dissemination System">CDDS</abbr> v4.0.9. This is planned for development very early in 2027 and queued submissions will be submitted once this work is complete.</p>
+<h2 id="appendix-b-extension-of-unpublished-data">Appendix B: Extension of unpublished data</h2>
+<p>If processing is large it may be sensible to break a long time series into multiple request files each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.</p>
+<p>If attempting this please ensure that each <abbr title="Information about a simulation used by all CDDS components.">request file</abbr> has the same <code>data_version</code> value in the <code>[data]</code> section of the request, and note that <abbr title="Climate Data Dissemination System">CDDS</abbr> does not allow archiving where there is a gap to existing data. For example if there is data in MASS for 1850-1950 it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.</p>
+<p>If you feel that you need to use this method please contact the <abbr title="Climate Data Dissemination System">CDDS</abbr> team for advice.</p>
 
 
 
