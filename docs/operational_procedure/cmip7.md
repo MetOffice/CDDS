@@ -574,16 +574,17 @@ the Extract, Convert, QC and Transfer tasks have been completed.
 2. Update and close the *CDDS operational simulation issue*.
   
 
-## Appendix A: Extension of published data
+## Appendix A: Extending the time range of published data
 
-It is possible to extend datasets through subsequent runs of additional packages. To extend a simulation, follow these steps:
+Use this procedure only to extend the time range of data that has already been published. It does not cover processing additional variables. Please follow these steps:
+
 !!!note
 
-    As of CDDS v4.0.9, CDDS cannot submit dataset extensions to CEDA for publication. Development of this capability is planned for early 2027; queued extension submissions will be processed once it is available.
+    As of CDDS v4.0.9, CDDS cannot submit time-range extensions of published datasets to CEDA for publication. This capability is planned for early 2027; queued extension submissions will be processed once it is available.
 
-1. Modify the simulation metadata entry via [this form](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=modify_workflow_metadata.yml) to extend the time range
-2. Generate a [new request file](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=generate_request_file.yml)
-3. Modify the `start_date` field in the `[data]` section to be the previous end of the simulation,  e.g. if extending a `scen7-h` simulation to end in 2150 rather than 2101 the start_date field in the new request MUST be `2101-01-01`.
+1. Modify the simulation metadata entry via [this form](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=modify_workflow_metadata.yml) to extend the time range. The metadata must represent the **full required time range**, not just the extension. For example, if a workflow is currently registered with `start_date = 2022-01-01T00:00:00Z` and `end_date = 2101-01-01T:00:00:00Z` and you wish to extend this to end at `2201-01-01T:00:00:00Z` by appending data, modify the metadata `end_date` only. Equally, if you wish to prepend the data so that it starts at `2000-01-01T00:00:00Z` instead, modify the `start_date` only. If you wish to both prepend and append the existing data, please contact a member of the CDDS team as these will need to be processed separately.
+2. Generate a [new request file](https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=generate_request_file.yml). It may be valuable at this stage to add `-ext` to your chosen package name to make clear that this is an extension.
+3. If appending data, modify the `start_date` field in the `[data]` section to be the previous end date of the simulation,  e.g. if extending a `scen7-h` simulation to end in 2150 rather than 2101, the start_date field in the new request MUST be `2101-01-01`. If prepending data, modify the `end_date` field in the `[data]` section to be the previous start date of the simulation,  e.g. if prepending a `scen7-h` simulation to start in 2000 rather than 2022 the end field in the new request MUST be `2022-01-01`.
 4. Generate the internal variable lists with the inverted inventory check enabled:
    ```bash
    prepare_generate_variable_list <path_to_your_request.cfg> --invert_inventory_check
@@ -594,9 +595,9 @@ It is possible to extend datasets through subsequent runs of additional packages
 
 ## Appendix B: Extension of unpublished data
 
-If processing is large it may be sensible to break a long time series into multiple request files each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.
+If processing is large it may be sensible to break a long time series into multiple request files, each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.
 
-If attempting this please ensure that each request file has the same `data_version` value in the `[data]` section of the request, and note that CDDS does not allow archiving where there is a gap to existing data. For example if there is data in MASS for 1850-1950 it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.
+If attempting this, please ensure that each request file has the same `data_version` value in the `[data]` section of the request. Please note that CDDS does not allow archiving where there is a gap to existing data. For example, if there is data in MASS for 1850-1950, it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.
 
 If you feel that you need to use this method please contact the CDDS team for advice.
 
