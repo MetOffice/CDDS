@@ -595,9 +595,9 @@ Use this procedure only to extend the time range of data that has already been p
 
 ## Appendix B: Extension of unpublished data
 
-If processing is large it may be sensible to break a long time series into multiple request files each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.
+If processing is large it may be sensible to break a long time series into multiple request files, each handling a shorter period of time. This is particularly relevant for the high resolution models where processing of 150 years of ocean or high frequency atmosphere data may take weeks to complete.
 
-If attempting this please ensure that each request file has the same `data_version` value in the `[data]` section of the request, and note that CDDS does not allow archiving where there is a gap to existing data. For example if there is data in MASS for 1850-1950 it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.
+If attempting this, please ensure that each request file has the same `data_version` value in the `[data]` section of the request. Please note that CDDS does not allow archiving where there is a gap to existing data. For example, if there is data in MASS for 1850-1950, it is not possible to archive data for 1960-1970 before data for 1950-1960 has been archived.
 
 If you feel that you need to use this method please contact the CDDS team for advice.
 
