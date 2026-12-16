@@ -279,9 +279,7 @@ def load_cube(all_input_data, run_bounds, loadable, replacement_coordinates: Cub
         # To avoid attempting to apply diaptr coord replacements (leading to incompatible axis errors, constrain
         # coordinate replacements for si3 to substream "grid-T".
         elif "model_component" in cube.attributes and cube.attributes["model_component"] == "si3":
-            constraint = iris.AttributeConstraint(
-                substream=cube.attributes.get("substream", "grid-T")
-            )
+            constraint = iris.AttributeConstraint(model_component="nemo", substream="grid-T")
             replacement_coordinates = replacement_coordinates.extract(constraint)
             replace_coordinates(cube, replacement_coordinates)
         elif "model_component" in cube.attributes and cube.attributes["model_component"] == "cice":
