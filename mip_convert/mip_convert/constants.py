@@ -7,7 +7,10 @@ LOG_LEVEL = logging.INFO
 
 TIMESTEP = 'ATMOS_TIMESTEP'
 PREDEFINED_BOUNDS = {
-    'category maximum thickness': [[0, 0.6], [0.6, 1.4], [1.4, 2.4], [2.4, 3.6], [3.6, 1e+08]]
+    'category maximum thickness': {
+        'bounds': [[0, 0.6], [0.6, 1.4], [1.4, 2.4], [2.4, 3.6], [3.6, 1e+08]],
+        'units': 'm'
+    }
 }
 OVERRIDE_AXIS_DIRECTION = {
     'effectRadIc': 'Z',
