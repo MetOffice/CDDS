@@ -275,8 +275,14 @@ def load_cube(all_input_data, run_bounds, loadable, replacement_coordinates: Cub
             )
             replacement_coordinates = replacement_coordinates.extract(constraint)
             replace_coordinates(cube, replacement_coordinates)
-        # Note that the si3_eORCA1_icemod.nc coordinate replacement file in duplicated from nemo_eORCA1_grid-T.nc
-        elif "model_component" in cube.attributes and cube.attributes["model_component"] in ("cice", "si3"):
+        # The si3_eORCA1_icemod.nc coordinate replacement file in duplicated from nemo_eORCA1_grid-T.nc.
+        # To avoid attempting to apply diaptr coord replacements (leading to incompatible axis errors, constrain
+        # coordinate replacements for si3 to substream "grid-T".
+        elif "model_component" in cube.attributes and cube.attributes["model_component"] == "si3":
+            constraint = iris.AttributeConstraint(model_component="nemo", substream="grid-T")
+            replacement_coordinates = replacement_coordinates.extract(constraint)
+            replace_coordinates(cube, replacement_coordinates)
+        elif "model_component" in cube.attributes and cube.attributes["model_component"] == "cice":
             replace_coordinates(cube, replacement_coordinates)
 
     return cube

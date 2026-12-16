@@ -9,6 +9,7 @@ import datetime
 import logging
 import regex as re
 import warnings
+import cf_units
 
 import numpy as np
 
@@ -24,7 +25,7 @@ from iris.util import equalise_attributes, guess_coord_axis, new_axis, is_masked
 
 from mip_convert.common import guess_bounds_if_needed
 from mip_convert.constants import (JPDFTAUREICEMODIS_POINTS, JPDFTAUREICEMODIS_BOUNDS,
-                                   JPDFTAURELIQMODIS_POINTS, JPDFTAURELIQMODIS_BOUNDS)
+                                   JPDFTAURELIQMODIS_POINTS, JPDFTAURELIQMODIS_BOUNDS, PREDEFINED_BOUNDS)
 
 
 def _check_daily_cube(cube):
@@ -2604,5 +2605,22 @@ def correct_d10cm_units(cube: iris.cube.Cube):
             logger.info(f"Converting depth coordinate of {cube.name} from `{old_units}` to `cm`")
         except ValueError:
             logger.critical(f"Unable to convert depth coordinate of {cube.name} from `{old_units}` to `cm`")
+
+    return cube
+
+
+def replace_ice_category_with_category_max_thickness(cube: iris.cube.Cube):
+    if cube.coords("Ice category"):
+        cube.coord("Ice category").rename("category maximum thickness")
+
+    coord = cube.coord("category maximum thickness")
+    if coord.name() in PREDEFINED_BOUNDS:
+        bounds = np.array(PREDEFINED_BOUNDS["category maximum thickness"]["bounds"])
+        maximum_thickness = bounds[:, 1]
+        units = PREDEFINED_BOUNDS["category maximum thickness"]["units"]
+
+        coord.points = maximum_thickness
+        coord.bounds = bounds
+        coord.units = cf_units.Unit(units)
 
     return cube

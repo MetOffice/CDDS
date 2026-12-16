@@ -657,7 +657,7 @@ class Variable(object):
         mip_table_bounds = self._mip_table_values(coord, axis_direction, 'bounds')
         # If there are predefined bounds available, use them.
         if coord.name() in PREDEFINED_BOUNDS:
-            coord.bounds = np.array(PREDEFINED_BOUNDS[coord.name()])
+            coord.bounds = np.array(PREDEFINED_BOUNDS[coord.name()]["bounds"])
 
         # If the bounds are available in the 'MIP table', use them.
         elif mip_table_bounds is not None:

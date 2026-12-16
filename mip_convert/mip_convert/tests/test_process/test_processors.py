@@ -20,7 +20,9 @@ from mip_convert.plugins.base.data.processors import (
     land_class_area, land_class_mean, level_sum, mask_copy, mask_zeros, mask_polar_column_zonal_means,
     mon_mean_from_day, ocean_quasi_barotropic_streamfunc, replace_altitude_with_height2m, tile_ids_for_class,
     remove_altitude_coords, volcello, vortmean, annual_from_monthly_2d, annual_from_monthly_3d,
-    calculate_thkcello_weights, check_data_is_monthly, correct_d10cm_units)
+    calculate_thkcello_weights, check_data_is_monthly, correct_d10cm_units,
+    replace_ice_category_with_category_max_thickness)
+from mip_convert.constants import PREDEFINED_BOUNDS
 from mip_convert.tests.common import dummy_cube
 from functools import reduce
 
@@ -1054,6 +1056,26 @@ class TestCorrectD10cmUnits(unittest.TestCase):
         with self.assertLogs(level='CRITICAL') as context:
             correct_d10cm_units(self.cube)
         self.assertIn("Unable to convert depth coordinate", context.output[0])
+
+
+class TestReplaceIceCategory(unittest.TestCase):
+
+    def test_replaces_ice_category_with_maximum_thickness(self):
+        original_coord_name = "Ice category"
+        replacement_coord_name = "category maximum thickness"
+
+        category = DimCoord([1., 2., 3., 4., 5.], long_name=original_coord_name, units="1")
+        cube = Cube(np.ones(5), dim_coords_and_dims=[(category, 0)])
+
+        new_cube = replace_ice_category_with_category_max_thickness(cube)
+        coord = new_cube.coord(replacement_coord_name)
+
+        expected_bounds = np.array(PREDEFINED_BOUNDS[replacement_coord_name]["bounds"])
+
+        np.testing.assert_array_equal(coord.points, expected_bounds[:, 1])
+        np.testing.assert_array_equal(coord.bounds, expected_bounds)
+        self.assertEqual(coord.units, Unit(PREDEFINED_BOUNDS[replacement_coord_name]["units"]))
+        self.assertFalse(new_cube.coords(original_coord_name))
 
 
 if __name__ == '__main__':
