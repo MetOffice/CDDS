@@ -351,6 +351,42 @@ If running a single request configuration, please follow the standard process as
 
 This process can be monitored via the cylc gui or cylc review. If a workflow has issues, due to task failure, it will stall, and you will receive an e-mail.Further guidence on this process can be found in the [Quickstart tutorial](https://metoffice.github.io/CDDS/latest/tutorials/quickstart/).
 
+### Running a batch of requests with the processing workflow
+
+For a large batch of requests, the processing workflow runs the steps above for each request in turn. It does 
+not run `cdds_arrange_input_data`, so input data is extracted from MASS.
+
+1. Activate the environment:
+   ```bash
+   source ~cdds/bin/setup_env_for_cdds <cdds_version>
+   ```
+2. Check out the processing workflow, where `<path to request configuration>` is either a single request file or a 
+   directory containing files matching `*request*.cfg`:
+   ```bash
+   checkout_processing_workflow <name for processing workflow> \
+   <path to request configuration> \
+   --workflow_destination .
+   ```
+!!! info
+    A directory containing a rose workflow will be placed in a subdirectory under the location specified in 
+    `--workflow_destination`. If this is not specifie `~/roses/`.
+
+3. Run the workflow with Cylc 8:
+   ```bash
+   export CYLC_VERSION=8
+   cd <name for processing workflow>
+   cylc vip .
+   ```
+
+#### Monitor the processing workflow
+
+Packages are processed one at a time. A single `poller` task checks every 5 minutes whether each conversion 
+workflow has completed; when one has, `cdds_complete_<workflow name>` runs and the next package starts.
+
+!!! note
+    Failed (red) `poller` jobs are expected: each job exits with an error while any conversion workflow is unfinished, 
+    so that Cylc retries it.
+
 ### Monitor conversion workflow
 
 A single cylc workflow will be launched by the `cdds_convert` command which requires monitoring by the user to handle any issues encountered. 
@@ -363,6 +399,13 @@ If a workflow has issues, due to task failure, it will stall, and you will recei
 If you hit issues or are unsure how to proceed update the *CDDS operational simulation issue* for your package with 
 anything you believe is relevant (include the location of your working directory) add the label `help needed` and tag `@UKNCSP/cdds` or 
 email the [CDDS Team](mailto:cdds@metoffice.gov.uk) for advice.
+
+In the steps below, `$CDDS_PROC_DIR` and `$CDDS_DATA_DIR` refer to the proc and data directories for your package:
+```
+<root_proc_dir>/<mip_era>/<mip>/<model_id>_<experiment_id>_<variant_label>/<package>/
+<root_data_dir>/<mip_era>/<mip>/<model_id>_<experiment_id>_<variant_label>/<package>/
+```
+where `root_proc_dir` and `root_data_dir` are the values specified in the request configuration.
 
 The conversion workflows run the following steps:
 

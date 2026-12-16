@@ -291,6 +291,15 @@ Alternatively, if you will be running a large batch of request files, it may be 
     export CYLC_VERSION=8
     ```
 
+## Monitor the processing workflow
+
+Packages are processed one at a time. A single `poller` task checks every 5 minutes whether each conversion 
+workflow has completed; when one has, `cdds_complete_<workflow name>` runs and the next package starts.
+
+!!! note
+    Failed (red) `poller` jobs are expected: each job exits expectedly with an error while any conversion workflow is unfinished, 
+    so that Cylc retries it.
+
 ## Monitor conversion workflows
 
 For each request a CDDS Convert workflow will be triggered by the processing workflow. Each of the workflows launched by CDDS Convert 
