@@ -1,0 +1,55 @@
+#!/bin/bash
+# Check whether the child conversion workflows have completed, sending a custom
+# output message for each one that has. Usage: poll-all WORKFLOW_NAME...
+#
+# Workflows are checked one at a time from a single job, rather than via one
+# xtrigger per workflow, to keep the load on the Cylc servers low. The job exits
+# non-zero while any workflow is unfinished, so it is retried by the scheduler.
+#
+# A workflow is only checked once run_cdds_convert has written this run's UUID to
+# its conversion_workflow_submitted marker. cdds_convert runs `cylc clean` before
+# `cylc vip`, so any completion found after that point belongs to the child
+# launched by this run, not a previous run with the same name. It also means
+# children that have not been launched yet are never polled.
+set -eu
+
+remaining=0
+queued=()
+for workflow in "$@"; do
+    working_directory="${CYLC_WORKFLOW_SHARE_DIR}/${workflow}"
+    submitted_marker="${working_directory}/conversion_workflow_submitted"
+    completed_marker="${working_directory}/conversion_workflow_completed"
+
+    if [[ "$(cat "${completed_marker}" 2>/dev/null)" == "${CYLC_WORKFLOW_UUID}" ]]; then
+        # Output already sent by an earlier attempt of this task.
+        continue
+    fi
+
+    if [[ "$(cat "${submitted_marker}" 2>/dev/null)" != "${CYLC_WORKFLOW_UUID}" ]]; then
+        queued+=("${workflow}")
+        remaining=$((remaining + 1))
+        continue
+    fi
+
+    if cylc workflow-state --max-polls=1 "${workflow}//*/workflow_complete:succeeded" > /dev/null; then
+        echo "${workflow}: complete."
+        cylc message -- "${CYLC_WORKFLOW_ID}" "${CYLC_TASK_JOB}" "${workflow}"
+        echo "${CYLC_WORKFLOW_UUID}" > "${completed_marker}"
+    else
+        echo "${workflow}: running, not yet complete."
+        remaining=$((remaining + 1))
+    fi
+done
+
+if (( ${#queued[@]} > 0 )); then
+    echo "Conversion workflows not launched yet (packages are launched one at a time, in order):"
+    printf '  %s\n' "${queued[@]}"
+fi
+# Exit codes are truncated to 8 bits, so a count could wrap round to 0.
+if (( remaining > 0 )); then
+    echo "This job exits with an error on purpose because not all conversion workflows have completed."
+    echo "Cylc will automatically run this check again after the delay set by the poller's"
+    echo "'execution retry delays' in flow.cylc. This is expected."
+    exit 1
+fi
+echo "All conversion workflows complete."

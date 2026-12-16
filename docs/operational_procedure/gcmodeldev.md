@@ -221,14 +221,23 @@ Alternatively, if you will be running a large batch of request files, it may be 
     export CYLC_VERSION=8
     ```
 
+## Monitor the processing workflow
+
+Packages are processed one at a time. A single `poller` task checks every 5 minutes whether each conversion 
+workflow has completed; when one has, `cdds_complete_<workflow name>` runs and the next package starts.
+
+!!! note
+    Failed (red) `poller` jobs are expected: each job exits with an error while any conversion workflow is unfinished, 
+    so that Cylc retries it.
+
 ## Monitor conversion workflows
 
-For each stream a CDDS Convert workflow will be triggered by the processing workflow. Each of the workflows launched by CDDS Convert 
+For each request a CDDS Convert workflow will be triggered by the processing workflow. Each of the workflows launched by CDDS Convert 
 requires monitoring. This can be done using the command line tool `cylc gui` to obtain a window with an updating summary 
 of workflows progress or equivalently the [Cylc Review](http://fcm1/cylc-review/) online tools.
 
-Conversion workflows will usually be named `cdds_<model id>_<experiment id>_<variant_label>_<stream>` and each stream will 
-run completely independently.
+Conversion workflows will usually be named `cdds_<model id>_<experiment id>_<variant_label>`. Each stream is processed by its 
+own set of tasks within that workflow, named with a `_<stream>` suffix.
 If a workflow has issues, due to task failure, it will stall, and you will receive an e-mail.
 
 If you hit issues or are unsure how to proceed update the *CDDS progress ticket* for your package with 
@@ -253,7 +262,7 @@ The conversion workflows run the following steps
         * If the issue appears to be due to MASS issues you can re-run the failed CDDS Extract job by re-triggering the 
           `run_extract_<stream>` task via the cylc gui or via the cylc command line tools:
           ```bash
-          cylc trigger cdds_<model id>_<experiment id>_<variant label>_<stream> run_extract_<stream>:failed
+          cylc trigger 'cdds_<model id>_<experiment id>_<variant label>//*/run_extract_<stream>:failed'
           ```
         * If in doubt update your *CDDS progress ticket* and contact [CDDS Team](mailto:cdds@metoffice.gov.uk) for advice.
 
