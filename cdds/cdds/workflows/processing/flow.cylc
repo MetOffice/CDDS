@@ -47,7 +47,7 @@
             WORKFLOW_NAME = {{ WORKFLOW_NAME }}
 {% endfor %}
     [[poller]]
-        # See bin/poll-all. The job fails while any child workflow is unfinished,
+        # See bin/poll-all. The job fails expectedly while any child workflow is unfinished,
         # so it is retried until all of them have completed.
         script = poll-all ${WORKFLOW_NAMES}
         execution time limit = PT15M
