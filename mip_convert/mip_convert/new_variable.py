@@ -706,39 +706,34 @@ class Variable(object):
         return array
 
     def _match_cube_coords_with_mip_axes(self):
-        """Return the coordinates in the cube that correspond to the axes of the dimensions for the
-        |MIP requested variable| as specified in the |MIP table| in the form ``[(coord, axis_direction)]``.
+        """Return the coordinates in the cube that correspond to the
+        axes of the dimensions for the |MIP requested variable| as
+        specified in the |MIP table| in the form
+        ``[(coord, axis_direction)]``.
         """
         if not self._matched_coords:
-            # Determine the axis directions for all the coordinates in the cube.
+            # Determine the axis directions for all the coordinates in
+            # the cube.
             matched_cube_coords = {}
+            # in some cases forecast reference time is not present in the original input cube and needs to be created
             coord_names = [coord.name() for coord in self.cube.coords()]
-
-            # In some cases forecast reference time is not present in the original input cube and needs to be created
             if self._variable_metadata.reference_time is not None and 'forecast_reference_time' not in coord_names:
-                # Insert a dummy reference time, it will be updated with proper values later
+                # insert a dummy reference time, it will be updated with proper values later
                 units = cf_units.Unit('days since 1850-01-01 00:00:00', calendar='360_day')
                 reference_time = iris.coords.DimCoord(np.array([0.5]), standard_name='forecast_reference_time',
                                                       units=units)
                 self.cube.add_aux_coord(reference_time, data_dims=None)
-
-            # Create dictionary of {(coord_name, axis): coord} for all cube coords
             all_cube_coords = {(coord.name(), guess_coord_axis(coord)): coord for coord in self.cube.coords()}
-            # Extract iris guessed axis directions from all_cube_coords
             cube_axis_directions = [axis_direction for (_, axis_direction) in list(all_cube_coords.keys())]
             self.logger.debug('All cube coordinates: {}'.format(list(all_cube_coords.keys())))
 
-            # Loop over each axis direction and name defined by mip metadata
-            # ( e.g. [('X', 'longitude'), ('Y', 'latitude')])
             for mip_axis_direction, mip_axis_name in (iter(list(self._mip_axes_directions_names.items()))):
                 matched_axis_direction = None
                 matching_coord_name = None
-
                 forecast_coord = self.mip_metadata._get_axis_attribute_value(mip_axis_name, 'forecast')
-                # Skip the leadtime as this will be inserted later
                 if forecast_coord == 'leadtime':
+                    # skipping the leadtime as this will be inserted later
                     continue
-
                 if mip_axis_direction in cube_axis_directions or (forecast_coord and 'T' in cube_axis_directions):
                     # Use the axis directions to determine whether a coordinate in the cube matches with an axes from
                     # the 'MIP table'.
@@ -746,32 +741,27 @@ class Variable(object):
                         self._match_axis_directions(list(all_cube_coords.keys()), mip_axis_direction, mip_axis_name)
                     )
                     cube_axis_direction = matched_axis_direction
-
                 elif mip_axis_direction in list(self._axis_name_mapping.keys()):
                     # Use the pre-defined coordinate name if the axis in the 'MIP table' does not have an axis
                     # direction of 'X', 'Y', 'Z' or 'T'.
                     matched_axis_direction = mip_axis_direction
                     matching_coord_name = self._axis_name_mapping[mip_axis_direction]
 
-                    # For certain axes (effective radius) we need to override the axis direction as the PP source data
-                    # represents this as height (according to iris)
+                    # For certain axes (effective radius) we need to override the axis direction
+                    # as the PP source data represents this as height (according to iris)
                     cube_axis_direction = OVERRIDE_AXIS_DIRECTION.get(matched_axis_direction, None)
 
-                # Raise an error if an axis direction or coordinate name is not found
                 if matched_axis_direction is None or (matching_coord_name is None):
                     raise ValueError('Cube missing coordinate "{}"'.format(mip_axis_name))
 
-                # Update dictionary with matched axis direction and the corresponding coord name
                 matched_cube_coords[matched_axis_direction] = matching_coord_name
-                # Extract the coordinate name based off of the matching coord name and axis direction
                 coord = all_cube_coords[(matching_coord_name, cube_axis_direction)]
-                # Update the matched coords list with this coord
                 self._matched_coords.append((coord, matched_axis_direction))
             self.logger.debug('Matched coordinates in cube: {}'.format(matched_cube_coords))
 
-            # Ensure the number of dimensions in the cube matches the number of dimensions specified in the 'MIP table'
-            # by removing any dimensions of length one; if the dimension has an associated dimension or auxiliary
-            # coordinate, it is demoted to a scalar coordinate.
+            # Ensure the number of dimensions in the cube matches the number of dimensions specified in
+            # the 'MIP table' by removing any dimensions of length one; if the dimension has an associated
+            # dimension or auxiliary coordinate, it is demoted to a scalar coordinate.
             if self.cube.ndim > len(self._matched_coords):
                 self.cube = iris.util.squeeze(self.cube)
 
