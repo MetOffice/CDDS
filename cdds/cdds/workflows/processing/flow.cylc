@@ -51,9 +51,11 @@
         # so it is retried until all of them have completed.
         script = poll-all ${WORKFLOW_NAMES}
         execution time limit = PT15M
-        # TODO(#1268): placeholder values, to be agreed. Retries must cover the
-        # whole run of the processing workflow, as all packages share one poller.
-        execution retry delays = 12*PT5M, 12*PT30M, 1000*PT1H
+        # Check every 5 minutes, as the previous per-package xtriggers did. Cylc
+        # only retries a fixed number of times, so the poller gives up after about
+        # 347 days of real (wall-clock) time. This must cover the whole run of the
+        # processing workflow, as all packages share one poller.
+        execution retry delays = 100000*PT5M
         [[[environment]]]
             WORKFLOW_NAMES = {{ WORKFLOW_NAMES | map(attribute=0) | join(" ") }}
         [[[outputs]]]
