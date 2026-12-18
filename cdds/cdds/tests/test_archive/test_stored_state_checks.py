@@ -1,4 +1,4 @@
-# (C) British Crown Copyright 2019-2025, Met Office.
+# (C) British Crown Copyright 2019-2026, Met Office.
 # Please see LICENSE.md for license details.
 # pylint: disable = missing-docstring
 """Tests for :mod:`mass.py`."""
@@ -660,6 +660,73 @@ class TestStoredStateChecks(unittest.TestCase):
         allowed_gaps = stored_state_checks._calc_freq_with_allowed_gaps(plugin, var_dict)
         self.assertEqual(expected, allowed_gaps, "Failed to identify default values for frequencies with allowed gaps "
                             "for timepoint variables in CMIP7")
+
+
+class TestStoredStateChecksCMIP7(unittest.TestCase):
+    old_ts = 'v20261110'
+    new_ts = 'v20261215'
+    dummy_mass_path = 'moose://dummy/path/to/archived/file'
+
+    def setUp(self):
+        Calendar.default().set_mode('360_day')
+        load_plugin('CMIP7')
+
+    def tearDown(self):
+        PluginStore.clean_instance()
+
+    def _var_dict(self, variable_id, frequency, published_files, new_files):
+        model_file_info = PluginStore.instance().get_plugin().model_file_info()
+        return {
+            'mip_table_id': 'atmos',
+            'variable_id': variable_id,
+            'frequency': frequency,
+            'new_datestamp': self.new_ts,
+            'date_range': model_file_info.get_date_range(new_files, frequency),
+            'stored_data': {'AVAILABLE': {self.old_ts: [
+                os.path.join(self.dummy_mass_path, DATA_PUBLICATION_STATUS_DICT['AVAILABLE'], self.old_ts, fname)
+                for fname in published_files
+            ]}}
+        }
+
+    def test_fixed_field_already_published(self):
+        fname = 'areacella_ti-u-hxy-u_fx_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1.nc'
+        var_dict = self._var_dict('areacella_ti-u-hxy-u', 'fx', [fname], [fname])
+        self.assertEqual((None, None), var_dict['date_range'])
+
+        self.assertEqual('ALREADY_PUBLISHED', stored_state_checks.check_state_already_published(var_dict))
+        self.assertEqual('ALREADY_PUBLISHED', stored_state_checks.get_stored_state(var_dict))
+
+    def test_tpt_appending_within_allowed_gap(self):
+        published = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_209001010600-210101010000.nc']
+        new = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_210101010600-211001010000.nc']
+        var_dict = self._var_dict('ta_tpt-p3-hxy-air', '6hr', published, new)
+
+        self.assertIsNone(stored_state_checks.check_state_already_published(var_dict))
+        self.assertEqual('APPENDING', stored_state_checks.get_stored_state(var_dict))
+
+    def test_tpt_prepending_within_allowed_gap(self):
+        published = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_209001010600-210101010000.nc']
+        new = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_208001010600-209001010000.nc']
+        var_dict = self._var_dict('ta_tpt-p3-hxy-air', '6hr', published, new)
+
+        self.assertIsNone(stored_state_checks.check_state_already_published(var_dict))
+        self.assertEqual('PREPENDING', stored_state_checks.get_stored_state(var_dict))
+
+    def test_tpt_gap_larger_than_tolerance_already_published(self):
+        published = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_209001010600-210101010000.nc']
+        new = ['ta_tpt-p3-hxy-air_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_210101020600-211001010000.nc']
+        var_dict = self._var_dict('ta_tpt-p3-hxy-air', '6hr', published, new)
+
+        self.assertEqual('ALREADY_PUBLISHED', stored_state_checks.check_state_already_published(var_dict))
+        self.assertEqual('ALREADY_PUBLISHED', stored_state_checks.get_stored_state(var_dict))
+
+    def test_tavg_appending(self):
+        published = ['tas_tavg-h2m-hxy-u_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_209001010000-210012301800.nc']
+        new = ['tas_tavg-h2m-hxy-u_6hr_glb_g110_UKESM1-3-LL_esm-scen7-h-AQ_r3i1p1f1_210101010000-210912301800.nc']
+        var_dict = self._var_dict('tas_tavg-h2m-hxy-u', '6hr', published, new)
+
+        self.assertIsNone(stored_state_checks.check_state_already_published(var_dict))
+        self.assertEqual('APPENDING', stored_state_checks.get_stored_state(var_dict))
 
 
 if __name__ == '__main__':

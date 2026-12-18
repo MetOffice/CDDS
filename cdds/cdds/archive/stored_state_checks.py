@@ -34,28 +34,15 @@ def check_state_already_published(var_dict):
     if not published_data:
         return None
 
-    # calculate time range of data
-    model_file_info = PluginStore.instance().get_plugin().model_file_info()
-    file_list = [os.path.split(f1)[-1]
-                 for dt, dt_list in list(published_data.items())
-                 for f1 in dt_list
-                 ]
-    start_dt, end_dt = model_file_info.get_date_range(file_list, var_dict['frequency'])
-    input_date_range = var_dict['date_range']
+    # Fixed field data has no date range, so cannot be appended or prepended to.
+    if var_dict['date_range'] == (None, None):
+        return 'ALREADY_PUBLISHED'
 
-    # the only valid date range when there is data in the available state is
-    # to be appending data, so we only need to check that the start date of
-    # the new data is the same as the end date of the previously published
-    # data, and that the end date of the new data is after that. No other
-    # range of dates is an acceptable, and will result in a critical error for
-    # this variable.
-    if input_date_range[0] == end_dt and input_date_range[1] > end_dt:
-        # if checks pass, then this is an append operation, which
-        # will be handled by another filter.
-        return None
-    if input_date_range[1] == start_dt and input_date_range[0] < start_dt:
-        # if checks pass, then this is a prepend operation, which
-        # will be handled by another filter.
+    # The only valid date ranges when there is data in the available state are
+    # appending or prepending data (within the allowed gap for the frequency),
+    # which will be handled by another filter. Any other range of dates is not
+    # acceptable, and will result in a critical error for this variable.
+    if _calculate_extending_state(var_dict, published_data) in ('APPENDING', 'PREPENDING'):
         return None
     return 'ALREADY_PUBLISHED'
 
@@ -126,8 +113,8 @@ def _calculate_extending_state(var_dict, archived_data):
     start_date, end_date = model_file_info.get_date_range(file_list, var_dict['frequency'])
     new_start_date, new_end_date = var_dict['date_range']
 
-    # To be appending, the start date of the new data must be the same as the end date of the previously published data,
-    # and the end date of the new data must be after that date.
+    # To be appending, the start date of the new data must be the same as the end date of the previously published data
+    # (within the allowed gap), and the end date of the new data must be after that date. Prepending is the reverse.
     frequencies_with_allowed_gaps = _calc_freq_with_allowed_gaps(plugin, var_dict)
     default_tolerance = Duration(hours=0)
     tolerance = frequencies_with_allowed_gaps.get(var_dict['frequency'], default_tolerance)
@@ -135,7 +122,7 @@ def _calculate_extending_state(var_dict, archived_data):
     if (abs(new_start_date - end_date) <= tolerance) and new_end_date > end_date:
         # if checks pass, then this is an append operation, which will be handled by another filter.
         return 'APPENDING'
-    if new_end_date == start_date and new_start_date < start_date:
+    if (abs(start_date - new_end_date) <= tolerance) and new_start_date < start_date:
         return 'PREPENDING'
     return None
 
