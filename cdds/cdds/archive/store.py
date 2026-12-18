@@ -314,7 +314,7 @@ def retrieve_file_paths(mip_approved_variables: List[Dict[str, Any]], request: R
         path_to_var = var_dict['output_dir']
         if os.path.isdir(path_to_var):
             valid_fname = functools.partial(model_file_info.is_relevant_for_archiving, request, var_dict)
-            file_list = os.listdir(path_to_var)
+            file_list = sorted(os.listdir(path_to_var))
             data_files = []
             if len(file_list) > 0:
                 start_date, end_date = model_file_info.get_date_range(file_list, var_dict['frequency'])

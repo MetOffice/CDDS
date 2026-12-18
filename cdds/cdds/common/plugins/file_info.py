@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Dict, List, Tuple
 from metomi.isodatetime.data import Duration, TimePoint
 from metomi.isodatetime.parsers import DurationParser, TimePointParser
 
-from cdds.archive.constants import OUTPUT_FILE_DT_STR
+from cdds.archive.constants import OUTPUT_FILE_DT_STR, OUTPUT_FILE_DT_STR_CMIP7
 
 # Only used for type hints: There would be a package cycle otherwise
 if TYPE_CHECKING:
@@ -432,6 +432,74 @@ class CMIP7GlobalModelFileInfo(GlobalModelFileInfo):
             The suffix to the MASS root location containing all simulation model files
         """
         return os.path.join("MIP-DRS7", super().mass_root_location_suffix(request))
+
+    def get_date_range(self, nc_files: List[str], frequency: str) -> Tuple[TimePoint, TimePoint]:
+        """Calculates the date range for the given |Output netCDF files|. It is assumed this set of files
+        has been through the CDDS quality control process and represents a contiguous dataset, so this
+        is not checked.
+
+        Parameters
+        ----------
+        nc_files : List[str]
+            A list of filenames that have been checked for valid formatting.
+        frequency : str
+            A string describing the output frequency for the variables, which is used to determine the expected
+            datestamp format used in the filename.
+
+        Returns
+        -------
+        Tuple[TimePoint, TimePoint]
+            A tuple of cftime objects representing the start and end of the date range.
+        """
+        filename_pattern = re.compile(self._nc_files_to_archive_regex)
+        file_match = filename_pattern.search(nc_files[0])
+        if file_match.group('start_date') is None:
+            return None, None
+        file_start = TimePointParser().strptime(file_match.group('start_date'),
+                                                strptime_format_string=OUTPUT_FILE_DT_STR[frequency]['str'])
+        start_date = TimePoint(year=file_start.year, month_of_year=file_start.month_of_year,
+                                day_of_month=file_start.day_of_month)
+
+        file_end = TimePointParser().strptime(file_match.group('end_date'),
+                                                strptime_format_string=OUTPUT_FILE_DT_STR[frequency]['str'])
+        # The following is different for CMIP7:
+        branded_variable_name = file_match.group('out_var_name')
+        sampling = branded_variable_name.split('_')[-1].split('-')[0]
+        # for the end date, we want the start of the next day for easier processing.
+        # So if the range is 20100101-20191230, use 20200101 as the end date.
+        if frequency == "subhrPt":
+            # For subhrPt frequency the seconds can be either the model time step or the radiation time step (1hr)
+            last_file_end = re.search(self._nc_files_to_archive_regex, nc_files[-1]).group('end_date')
+            seconds_for_delta = 60 * (60 - int(last_file_end[10:12]))
+            delta_to_add = Duration(days=0, seconds=seconds_for_delta)
+        elif iso_duration := OUTPUT_FILE_DT_STR_CMIP7[f'{frequency}_{sampling}'].get("iso"):
+            delta_to_add = DurationParser().parse(iso_duration)
+        else:
+            raise ValueError(f"Unknown frequency {frequency}_{sampling} combination.")
+        # end of CMIP7 changes
+        file_end_date = TimePoint(year=file_end.year, month_of_year=file_end.month_of_year,
+                                    day_of_month=file_end.day_of_month)
+        end_date = file_end_date + delta_to_add
+        valid_files = [data_file for data_file in nc_files if filename_pattern.search(data_file)]
+
+        for current_file in valid_files:
+            current_match = filename_pattern.search(current_file)
+            file_start = TimePointParser().strptime(current_match.group('start_date'),
+                                                    strptime_format_string=OUTPUT_FILE_DT_STR[frequency]['str'])
+            current_start_date = TimePoint(year=file_start.year,
+                                            month_of_year=file_start.month_of_year,
+                                            day_of_month=file_start.day_of_month,
+                                            hour_of_day=file_start.hour_of_day,
+                                            minute_of_hour=file_start.minute_of_hour,
+                                            )
+            if current_start_date < start_date:
+                start_date = current_start_date
+            file_end = TimePointParser().strptime(current_match.group('end_date'),
+                                                    strptime_format_string=OUTPUT_FILE_DT_STR[frequency]['str'])
+            current_end_date = file_end + delta_to_add
+            if current_end_date > end_date:
+                end_date = current_end_date
+        return start_date, end_date
 
 
 class RegionalModelFileInfo(ModelFileInfo):

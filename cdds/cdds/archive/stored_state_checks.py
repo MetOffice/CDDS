@@ -11,6 +11,39 @@ from cdds.common.plugins.plugins import PluginStore
 from cdds.archive.constants import DATA_PUBLICATION_STATUS_DICT
 
 
+def check_all_files_archived(var_dict):
+    """Nothing left to do -- all files in MASS
+
+    Parameters
+    ----------
+    var_dict: dict
+        A dictionary containing all the  information specific to this |MIP output variable| required to archive the
+        relevant |output netCDF files|.
+
+    Returns
+    -------
+    str
+        The type of archiving operation required.
+    """
+
+    files_on_disk = set([os.path.basename(f)
+                         for f in var_dict['mip_output_files']
+                         ])
+    datestamp = var_dict['new_datestamp']
+
+    try:
+        archived_files = set([os.path.basename(f)
+                              for f in var_dict['stored_data']['EMBARGOED'][datestamp]
+                              ])
+    except KeyError:
+        return None
+    if not archived_files:
+        return None
+
+    if files_on_disk.issubset(archived_files):
+        return 'ALL_FILES_ON_DISK_ARCHIVED'
+
+
 def check_state_already_published(var_dict):
     """Use the files to archive and files already archived to checker if this archiving operation is attempting to
     publish files for an already published and currently available dataset.
@@ -135,7 +168,7 @@ def _calculate_extending_state(var_dict, archived_data):
     if (abs(new_start_date - end_date) <= tolerance) and new_end_date > end_date:
         # if checks pass, then this is an append operation, which will be handled by another filter.
         return 'APPENDING'
-    if new_end_date == start_date and new_start_date < start_date:
+    if (abs(new_end_date - start_date) <= tolerance) and new_start_date < start_date:
         return 'PREPENDING'
     return None
 
@@ -145,10 +178,10 @@ def _calc_freq_with_allowed_gaps(plugin, var_dict):
     frequencies_with_allowed_gaps = {f"{i}hrPt": Duration(hours=i) for i in [6, 3, 1]}
     # For time point data there will be a gap of one record, so need to allow an appropriate gap.
     if plugin.mip_era == 'CMIP7':
-        time_branding = var_dict['variable_id'].split("_")[1].split("-")[0]
-        if time_branding == "tpt":
-            # Use the CMIP7 frequncy structure e.g. 6hr (time branding is given as part of the variable branding)
-            frequencies_with_allowed_gaps = {f"{i}hr": Duration(hours=i) for i in [6, 3, 1]}
+        # time_branding = var_dict['variable_id'].split("_")[1].split("-")[0]
+        # if time_branding == "tpt":
+        # Use the CMIP7 frequncy structure e.g. 6hr (time branding is given as part of the variable branding)
+        frequencies_with_allowed_gaps = {f"{i}hr": Duration(hours=i) for i in [6, 3, 1]}
 
     return frequencies_with_allowed_gaps
 
@@ -334,6 +367,8 @@ def get_stored_state_checkers():
         check_state_recovery_continuation,
         check_state_withdrawn,
         check_state_first_publication,
+        # final check to see if all files are already archived
+        check_all_files_archived,
     ]
     return mass_state_checkers
 

@@ -202,6 +202,152 @@ class TestStoredStateChecks(unittest.TestCase):
         ref_status = 'PREPENDING'
         self.assertEqual(ref_status, output_status)
 
+    def test_check_state_appending_to_embargoed_match_gap_cmip7_tavg(self):
+        load_plugin('CMIP7')
+        files_in_mass = [
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200001010300-200012302100.nc',
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200101010300-200112302100.nc',
+        ]
+        files_to_append = [
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200201010300-200212302100.nc',
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200301010300-200312302100.nc',
+        ]
+        dummy_mass_path = 'moose://dummy/path/to/archived/file'
+        dummy_data_path = '/path/to/mip/output/data'
+        old_ts = 'v20190909'
+        new_ts = 'v20191010'
+        stored_state = 'EMBARGOED'
+        test_var_dict = {
+            'mip_table_id': 'atmos',
+            'variable_id': 'tas_tavg-h2m-hxy-u',
+            'frequency': '6hr',
+            'new_datestamp': new_ts,
+            'mip_output_files': [os.path.join(dummy_data_path, f1)
+                                 for f1 in files_to_append],
+            'date_range': (TimePoint(year=2002, month_of_year=1, day_of_month=1, hour_of_day=0),
+                           TimePoint(year=2004, month_of_year=1, day_of_month=1, hour_of_day=3)),
+            'stored_data': {stored_state: {old_ts: [
+                os.path.join(dummy_mass_path,
+                             DATA_PUBLICATION_STATUS_DICT[stored_state],
+                             old_ts, fname1)
+                for fname1 in files_in_mass
+            ]}}
+        }
+        output_status = stored_state_checks.check_state_extending_embargoed(
+            test_var_dict)
+        ref_status = 'APPENDING'
+        self.assertEqual(ref_status, output_status)
+
+    def test_check_state_appending_to_embargoed_match_gap_cmip7_tpt(self):
+
+        load_plugin('CMIP7')
+
+        files_in_mass = [
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200001010600-200101010000.nc',
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200101010600-200201010000.nc',
+        ]
+        files_to_append = [
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200201010600-200301010000.nc',
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200301010600-200401010000.nc',
+        ]
+        dummy_mass_path = 'moose://dummy/path/to/archived/file'
+        dummy_data_path = '/path/to/mip/output/data'
+        old_ts = 'v20190909'
+        new_ts = 'v20191010'
+        stored_state = 'EMBARGOED'
+        test_var_dict = {
+            'mip_table_id': 'atmos',
+            'variable_id': 'tas_tpt-h2m-hxy-u',
+            'frequency': '6hr',
+            'new_datestamp': new_ts,
+            'mip_output_files': [os.path.join(dummy_data_path, f1)
+                                 for f1 in files_to_append],
+            'date_range': (TimePoint(year=2002, month_of_year=1, day_of_month=1, hour_of_day=0),
+                           TimePoint(year=2004, month_of_year=1, day_of_month=1, hour_of_day=6)),
+            'stored_data': {stored_state: {old_ts: [
+                os.path.join(dummy_mass_path,
+                             DATA_PUBLICATION_STATUS_DICT[stored_state],
+                             old_ts, fname1)
+                for fname1 in files_in_mass
+            ]}}
+        }
+        output_status = stored_state_checks.check_state_extending_embargoed(
+            test_var_dict)
+        ref_status = 'APPENDING'
+        self.assertEqual(ref_status, output_status)
+
+    def test_check_state_prepending_to_embargoed_match_gap_cmip7_tavg(self):
+        load_plugin('CMIP7')
+        files_to_prepend = [
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200001010300-200012302100.nc',
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200101010300-200112302100.nc',
+        ]
+        files_in_mass = [
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200201010300-200212302100.nc',
+            'tas_tavg-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200301010300-200312302100.nc',
+        ]
+        dummy_mass_path = 'moose://dummy/path/to/archived/file'
+        dummy_data_path = '/path/to/mip/output/data'
+        old_ts = 'v20190909'
+        new_ts = 'v20191010'
+        stored_state = 'EMBARGOED'
+        test_var_dict = {
+            'mip_table_id': 'atmos',
+            'variable_id': 'tas_tavg-h2m-hxy-u',
+            'frequency': '6hr',
+            'new_datestamp': new_ts,
+            'mip_output_files': [os.path.join(dummy_data_path, f1)
+                                    for f1 in files_to_prepend],
+            'date_range': (TimePoint(year=2000, month_of_year=1, day_of_month=1, hour_of_day=0),
+                            TimePoint(year=2002, month_of_year=1, day_of_month=1, hour_of_day=3)),
+            'stored_data': {stored_state: {old_ts: [
+                os.path.join(dummy_mass_path,
+                                DATA_PUBLICATION_STATUS_DICT[stored_state],
+                                old_ts, fname1)
+                for fname1 in files_in_mass
+            ]}}
+        }
+        output_status = stored_state_checks.check_state_extending_embargoed(
+            test_var_dict)
+        ref_status = 'PREPENDING'
+        self.assertEqual(ref_status, output_status)
+
+    def test_check_state_prepending_to_embargoed_match_gap_cmip7_tpt(self):
+        load_plugin('CMIP7')
+        files_to_prepend = [
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200001010600-200101010000.nc',
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200101010600-200201010000.nc',
+        ]
+        files_in_mass = [
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200201010600-200301010000.nc',
+            'tas_tpt-h2m-hxy-u_6hr_glb_g137_UKCM2a-0-HH_amip_r1i1p1f1_200301010600-200401010000.nc',
+        ]
+        dummy_mass_path = 'moose://dummy/path/to/archived/file'
+        dummy_data_path = '/path/to/mip/output/data'
+        old_ts = 'v20190909'
+        new_ts = 'v20191010'
+        stored_state = 'EMBARGOED'
+        test_var_dict = {
+            'mip_table_id': 'atmos',
+            'variable_id': 'tas_tpt-h2m-hxy-u',
+            'frequency': '6hr',
+            'new_datestamp': new_ts,
+            'mip_output_files': [os.path.join(dummy_data_path, f1)
+                                    for f1 in files_to_prepend],
+            'date_range': (TimePoint(year=2000, month_of_year=1, day_of_month=1, hour_of_day=0),
+                            TimePoint(year=2002, month_of_year=1, day_of_month=1, hour_of_day=6)),
+            'stored_data': {stored_state: {old_ts: [
+                os.path.join(dummy_mass_path,
+                                DATA_PUBLICATION_STATUS_DICT[stored_state],
+                                old_ts, fname1)
+                for fname1 in files_in_mass
+            ]}}
+        }
+        output_status = stored_state_checks.check_state_extending_embargoed(
+            test_var_dict)
+        ref_status = 'PREPENDING'
+        self.assertEqual(ref_status, output_status)
+
     def test_check_state_appending_to_published_nomatch(self):
         fname_list = [
             'pr_Amon_UKESM1-0-LL_ssp126_r1i1p1f2_gn_205001-205912.nc',
@@ -656,7 +802,7 @@ class TestStoredStateChecks(unittest.TestCase):
         load_plugin("CMIP7")  # Specify CMIP7 plugin
         plugin = PluginStore.instance().get_plugin()
         var_dict = var_dict = {'variable_id': 'zostoga_tavg-u-hm-sea'}
-        expected = {'6hrPt': Duration(hours=6), '3hrPt': Duration(hours=3), '1hrPt': Duration(hours=1)}
+        expected = {'6hr': Duration(hours=6), '3hr': Duration(hours=3), '1hr': Duration(hours=1)}
         allowed_gaps = stored_state_checks._calc_freq_with_allowed_gaps(plugin, var_dict)
         self.assertEqual(expected, allowed_gaps, "Failed to identify default values for frequencies with allowed gaps "
                             "for timepoint variables in CMIP7")

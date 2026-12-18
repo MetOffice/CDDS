@@ -32,6 +32,27 @@ OUTPUT_FILE_DT_STR = {
     'subhrPt': {'str': '%Y%m%d%H%M%S'},
 }
 
+OUTPUT_FILE_DT_STR_CMIP7 = {
+    'yr_tavg': {'str': '%Y', "iso": "P1Y"},
+    'yr_tpt': {'str': '%Y', "iso": "P1Y"},
+    'dec_tavg': {'str': '%Y', "iso": "P1Y"},
+    'dec_tpt': {'str': '%Y', "iso": "P1Y"},
+    'mon_tavg': {'str': '%Y%m', "iso": "P1M"},
+    'mon_tpt': {'str': '%Y%m', "iso": "P1M"},
+    'day_tavg': {'str': '%Y%m%d', "iso": "P1D"},
+    'day_tpt': {'str': '%Y%m%d', "iso": "P1D"},
+    '6hr_tavg': {'str': '%Y%m%d%H%M', "iso": "PT3H"},
+    '6hr_tpt': {'str': '%Y%m%d%H%M', "iso": "PT6H"},
+    '3hr_tavg': {'str': '%Y%m%d%H%M', "iso": "PT1H"},
+    '3hr_tpt': {'str': '%Y%m%d%H%M', "iso": "PT3H"},
+    '1hr_tavg': {'str': '%Y%m%d%H%M', "iso": "PT1H"},
+    '1hr_tpt': {'str': '%Y%m%d%H%M', "iso": "PT1H"},
+    # None in the list below forces the code to pick up the offset from the
+    # filenames themselves
+    'subhr_tpt': {'str': '%Y%m%d%H%M%S'},
+}
+
+
 MASS_STATUS_DICT = {
     'FIRST_PUBLICATION':
         {'description': 'First publication',
@@ -86,6 +107,11 @@ MASS_STATUS_DICT = {
             'description': 'Unknown invalid state.',
             'valid': False,
         },
+    'ALL_FILES_ON_DISK_ARCHIVED':
+        {
+            'description': 'All files on disk are already archived.',
+            'valid': True,
+        }
 }
 SPICE_STORE_LOG_NAME = 'cdds_store_spice.log'
 SPICE_STORE_MEMORY = '1G'
